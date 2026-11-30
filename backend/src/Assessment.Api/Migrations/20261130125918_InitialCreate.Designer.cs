@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Assessment.Api.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261130120527_InitialCreate")]
+    [Migration("20261130125918_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -133,7 +133,9 @@ namespace Assessment.Api.Migrations
 
                     b.Property<string>("Status")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("Draft");
 
                     b.Property<int>("TemplateId")
                         .HasColumnType("integer");
@@ -218,7 +220,7 @@ namespace Assessment.Api.Migrations
 
                     b.ToTable("Questions", t =>
                         {
-                            t.HasCheckConstraint("CK_Quetion_Type_Competency", "(\"Type\" = 'Rating' AND \"CompetencyId\" IS NOT NULL) OR (\"Type\" = 'Text' AND \"CompetencyId\" IS NULL)");
+                            t.HasCheckConstraint("CK_Question_Type_Competency", "(\"Type\" = 'Rating' AND \"CompetencyId\" IS NOT NULL) OR (\"Type\" = 'Text' AND \"CompetencyId\" IS NULL)");
                         });
                 });
 

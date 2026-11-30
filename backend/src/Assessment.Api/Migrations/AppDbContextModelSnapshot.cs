@@ -130,7 +130,9 @@ namespace Assessment.Api.Migrations
 
                     b.Property<string>("Status")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("Draft");
 
                     b.Property<int>("TemplateId")
                         .HasColumnType("integer");
@@ -215,7 +217,7 @@ namespace Assessment.Api.Migrations
 
                     b.ToTable("Questions", t =>
                         {
-                            t.HasCheckConstraint("CK_Quetion_Type_Competency", "(\"Type\" = 'Rating' AND \"CompetencyId\" IS NOT NULL) OR (\"Type\" = 'Text' AND \"CompetencyId\" IS NULL)");
+                            t.HasCheckConstraint("CK_Question_Type_Competency", "(\"Type\" = 'Rating' AND \"CompetencyId\" IS NOT NULL) OR (\"Type\" = 'Text' AND \"CompetencyId\" IS NULL)");
                         });
                 });
 

@@ -69,7 +69,7 @@ namespace Assessment.Api.Migrations
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
                     TemplateId = table.Column<int>(type: "integer", nullable: false),
-                    Status = table.Column<string>(type: "text", nullable: false)
+                    Status = table.Column<string>(type: "text", nullable: false, defaultValue: "Draft")
                 },
                 constraints: table =>
                 {
@@ -97,7 +97,7 @@ namespace Assessment.Api.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Questions", x => x.Id);
-                    table.CheckConstraint("CK_Quetion_Type_Competency", "(\"Type\" = 'Rating' AND \"CompetencyId\" IS NOT NULL) OR (\"Type\" = 'Text' AND \"CompetencyId\" IS NULL)");
+                    table.CheckConstraint("CK_Question_Type_Competency", "(\"Type\" = 'Rating' AND \"CompetencyId\" IS NOT NULL) OR (\"Type\" = 'Text' AND \"CompetencyId\" IS NULL)");
                     table.ForeignKey(
                         name: "FK_Questions_Competencies_CompetencyId",
                         column: x => x.CompetencyId,
