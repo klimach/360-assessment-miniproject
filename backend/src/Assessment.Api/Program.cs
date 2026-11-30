@@ -17,6 +17,7 @@ builder.Services.AddScoped<IPasswordHasher<Employee>, PasswordHasher<Employee>>(
 builder.Services.Configure<SeedOptions>(builder.Configuration.GetSection(SeedOptions.SectionName));
 builder.Services.AddScoped<DemoDataSeeder>();
 builder.Services.AddJwtAuthentication();
+builder.Services.AddLoginRateLimiting();
 
 var app = builder.Build();
 
@@ -36,6 +37,8 @@ using (var scope = app.Services.CreateScope())
 app.MapHealthChecks("/health");
 
 app.UseHttpsRedirection();
+
+app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();

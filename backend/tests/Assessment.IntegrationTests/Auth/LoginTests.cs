@@ -69,6 +69,20 @@ namespace Assessment.IntegrationTests.Auth
             Assert.Equal(wrongPasswordProblem.Detail, unknownEmailProblem.Detail);
         }
 
+        [Fact]
+        public async Task Login_TooManyAttempts_Returns429WithRetryAfter()
+        {
+            for (var i = 0; i < ApiFactory.LoginPermitLimit; i++)
+            {
+                Assert.Equal(HttpStatusCode.Unauthorized, (await LoginAsync("andrii@demo.local", "wrong-password")).StatusCode);
+            }
+
+            var response = await LoginAsync("andrii@demo.local", ApiFactory.EmployeePassword);
+
+            Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
+            Assert.NotNull(response.Headers.RetryAfter);
+        }
+
         private Task<HttpResponseMessage> LoginAsync(string email, string password) =>
             _client.PostAsJsonAsync("/api/auth/login", new { email, password });
 
