@@ -1,3 +1,4 @@
+using Assessment.Api.Common.Errors;
 using Assessment.Api.Data;
 using Assessment.Api.Data.Seed;
 using Assessment.Api.Features.Auth;
@@ -9,6 +10,13 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+    });
+});
+builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = ProblemDetailsDefaults.Customize);
+builder.Services.AddExceptionHandler<AppExceptionHandler>();
 
 var connectionString = builder.Configuration.GetConnectionString("Default") ?? throw new InvalidOperationException("ConnectionStrings:Default is not configured."); ;
 builder.Services.AddHealthChecks().AddNpgSql(connectionString);
@@ -21,6 +29,9 @@ builder.Services.AddLoginRateLimiting();
 builder.Services.AddRoleAuthorization();
 
 var app = builder.Build();
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
 {
