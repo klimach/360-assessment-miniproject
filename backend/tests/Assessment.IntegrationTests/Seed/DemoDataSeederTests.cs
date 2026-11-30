@@ -3,30 +3,23 @@ using Assessment.Api.Data.Seed;
 using Assessment.Domain.Entities;
 using Assessment.Domain.Enums;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
-namespace Assessment.UnitTests.Seed
+namespace Assessment.IntegrationTests.Seed
 {
-    public sealed class DemoDataSeederTests : IDisposable
+    [Collection(PostgresCollection.Name)]
+    public sealed class DemoDataSeederTests(PostgresFixture postgres) : IAsyncLifetime
     {
         private const string AdminPassword = "admin-pass";
         private const string EmployeePassword = "employee-pass";
 
-        private readonly SqliteConnection _connection = new("DataSource=:memory:");
-        private readonly DbContextOptions<AppDbContext> _dbOptions;
         private readonly PasswordHasher<Employee> _hasher = new();
+        private DbContextOptions<AppDbContext> _dbOptions = null!;
 
-        public DemoDataSeederTests()
-        {
-            _connection.Open();
-            _dbOptions = new DbContextOptionsBuilder<AppDbContext>().UseSqlite(_connection).Options;
-            using var db = new AppDbContext(_dbOptions);
-            db.Database.EnsureCreated();
-        }
+        public async Task InitializeAsync() => _dbOptions = await postgres.CreateMigratedDatabaseAsync();
 
-        public void Dispose() => _connection.Dispose();
+        public Task DisposeAsync() => Task.CompletedTask;
 
         [Fact]
         public async Task SeedAsync_CreatesEmployeesWithHierarchy()
