@@ -81,6 +81,9 @@ namespace Assessment.IntegrationTests.Auth
 
             Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
             Assert.NotNull(response.Headers.RetryAfter);
+            Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+            var problem = (await response.Content.ReadFromJsonAsync<ProblemDetails>())!;
+            Assert.False(string.IsNullOrWhiteSpace(problem.Detail));
         }
 
         private Task<HttpResponseMessage> LoginAsync(string email, string password) =>

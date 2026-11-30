@@ -14,6 +14,7 @@ namespace Assessment.Api.Common.Errors
             [StatusCodes.Status404NotFound] = "The requested resource was not found.",
             [StatusCodes.Status405MethodNotAllowed] = "The HTTP method is not allowed for this resource.",
             [StatusCodes.Status409Conflict] = "The request conflicts with the current state of the resource.",
+            [StatusCodes.Status429TooManyRequests] = "Too many requests. Please try again later.",
             [StatusCodes.Status500InternalServerError] = "An unexpected error occurred. Please try again later."
         };
 
