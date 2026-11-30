@@ -1,5 +1,7 @@
+using Assessment.Domain.Entities;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -16,6 +18,7 @@ namespace Assessment.Api.Features.Auth
                 .ValidateOnStart();
 
             services.TryAddSingleton(TimeProvider.System);
+            services.TryAddScoped<IPasswordHasher<Employee>, PasswordHasher<Employee>>();
             services.AddSingleton<JwtTokenGenerator>();
             services.AddScoped<AuthService>();
 
