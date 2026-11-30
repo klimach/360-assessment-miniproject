@@ -1,5 +1,6 @@
 using Assessment.Api.Data;
 using Assessment.Api.Data.Seed;
+using Assessment.Api.Features.Auth;
 using Assessment.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -15,6 +16,7 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connect
 builder.Services.AddScoped<IPasswordHasher<Employee>, PasswordHasher<Employee>>();
 builder.Services.Configure<SeedOptions>(builder.Configuration.GetSection(SeedOptions.SectionName));
 builder.Services.AddScoped<DemoDataSeeder>();
+builder.Services.AddJwtAuthentication();
 
 var app = builder.Build();
 
@@ -35,6 +37,7 @@ app.MapHealthChecks("/health");
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
