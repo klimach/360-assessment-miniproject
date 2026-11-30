@@ -6,3 +6,15 @@
 
 Health check: http://localhost:8080/health
 Swagger UI: http://localhost:8080/swagger
+
+## Демо-користувачі
+
+Створюються автоматично під час першого старту Backend. Паролі задаються в `.env`: `Seed__AdminPassword` для Admin і `Seed__EmployeePassword` для решти.
+
+| Ім'я | Email | Роль | Керівник |
+|---|---|---|---|
+| Світлана | `svitlana@demo.local` | Admin | — |
+| Олена | `olena@demo.local` | Employee | — |
+| Андрій | `andrii@demo.local` | Employee | Олена |
+| Марія | `maria@demo.local` | Employee | Олена |
+| Іван | `ivan@demo.local` | Employee | Олена |
