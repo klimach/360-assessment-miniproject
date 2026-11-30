@@ -7,7 +7,7 @@ namespace Assessment.Api.Data
     {
         public DbSet<Answer> Answers { get; set; }
         public DbSet<Assignment> Assignments { get; set; }
-        public DbSet<Competency> Competency { get; set; }
+        public DbSet<Competency> Competencies { get; set; }
         public DbSet<Cycle> Cycles { get; set; }
         public DbSet<Employee> Employees { get; set; }
         public DbSet<Question> Questions { get; set; }

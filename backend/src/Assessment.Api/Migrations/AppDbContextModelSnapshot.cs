@@ -112,7 +112,7 @@ namespace Assessment.Api.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Competency");
+                    b.ToTable("Competencies");
                 });
 
             modelBuilder.Entity("Assessment.Domain.Entities.Cycle", b =>

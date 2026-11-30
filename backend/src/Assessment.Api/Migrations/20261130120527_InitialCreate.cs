@@ -13,7 +13,7 @@ namespace Assessment.Api.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "Competency",
+                name: "Competencies",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
@@ -22,7 +22,7 @@ namespace Assessment.Api.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Competency", x => x.Id);
+                    table.PrimaryKey("PK_Competencies", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -99,9 +99,9 @@ namespace Assessment.Api.Migrations
                     table.PrimaryKey("PK_Questions", x => x.Id);
                     table.CheckConstraint("CK_Quetion_Type_Competency", "(\"Type\" = 'Rating' AND \"CompetencyId\" IS NOT NULL) OR (\"Type\" = 'Text' AND \"CompetencyId\" IS NULL)");
                     table.ForeignKey(
-                        name: "FK_Questions_Competency_CompetencyId",
+                        name: "FK_Questions_Competencies_CompetencyId",
                         column: x => x.CompetencyId,
-                        principalTable: "Competency",
+                        principalTable: "Competencies",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
@@ -205,8 +205,8 @@ namespace Assessment.Api.Migrations
                 column: "ReviewerId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Competency_Name",
-                table: "Competency",
+                name: "IX_Competencies_Name",
+                table: "Competencies",
                 column: "Name",
                 unique: true);
 
@@ -257,7 +257,7 @@ namespace Assessment.Api.Migrations
                 name: "Employees");
 
             migrationBuilder.DropTable(
-                name: "Competency");
+                name: "Competencies");
 
             migrationBuilder.DropTable(
                 name: "Templates");

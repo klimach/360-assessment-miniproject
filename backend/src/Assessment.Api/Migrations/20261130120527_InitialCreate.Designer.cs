@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Assessment.Api.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261129185315_InitialCreate")]
+    [Migration("20261130120527_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -115,7 +115,7 @@ namespace Assessment.Api.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Competency");
+                    b.ToTable("Competencies");
                 });
 
             modelBuilder.Entity("Assessment.Domain.Entities.Cycle", b =>
