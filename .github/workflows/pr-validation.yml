@@ -3,7 +3,7 @@ name: PR Validation
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize, ready_for_review]
-    branches: [dev, main]
+    branches: [dev, main, 'feature/**']
 
 permissions:
   contents: read
