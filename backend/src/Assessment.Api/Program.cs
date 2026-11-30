@@ -18,6 +18,7 @@ builder.Services.Configure<SeedOptions>(builder.Configuration.GetSection(SeedOpt
 builder.Services.AddScoped<DemoDataSeeder>();
 builder.Services.AddJwtAuthentication();
 builder.Services.AddLoginRateLimiting();
+builder.Services.AddRoleAuthorization();
 
 var app = builder.Build();
 
@@ -34,7 +35,7 @@ using (var scope = app.Services.CreateScope())
     await scope.ServiceProvider.GetRequiredService<DemoDataSeeder>().SeedAsync();
 }
 
-app.MapHealthChecks("/health");
+app.MapHealthChecks("/health").AllowAnonymous();
 
 app.UseHttpsRedirection();
 

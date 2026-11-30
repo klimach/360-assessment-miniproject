@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -36,6 +37,16 @@ namespace Assessment.Api.Features.Auth
                         ClockSkew = TimeSpan.FromSeconds(30)
                     };
                 });
+
+            return services;
+        }
+
+        public static IServiceCollection AddRoleAuthorization(this IServiceCollection services)
+        {
+            services.AddAuthorizationBuilder()
+                .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build())
+                .AddPolicy(Policies.Admin, policy => policy.RequireAuthenticatedUser().RequireClaim(AuthClaims.Role, Roles.Admin))
+                .AddPolicy(Policies.Employee, policy => policy.RequireAuthenticatedUser().RequireClaim(AuthClaims.Role, Roles.Employee));
 
             return services;
         }
