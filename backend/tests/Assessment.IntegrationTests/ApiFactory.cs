@@ -1,5 +1,10 @@
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using Assessment.Api.Features.Auth;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Assessment.IntegrationTests
 {
@@ -17,6 +22,22 @@ namespace Assessment.IntegrationTests
             builder.UseSetting("Seed:EmployeePassword", EmployeePassword);
             builder.UseSetting("Jwt:Key", JwtKey);
             builder.UseSetting("LoginRateLimit:PermitLimit", LoginPermitLimit.ToString());
+            builder.ConfigureTestServices(services =>
+                services.AddControllers().AddApplicationPart(typeof(ApiFactory).Assembly));
         }
+
+        public async Task<HttpClient> CreateAuthenticatedClientAsync(string email, string password)
+        {
+            var client = CreateClient();
+            var response = await client.PostAsJsonAsync("/api/auth/login", new { email, password });
+            response.EnsureSuccessStatusCode();
+            var login = (await response.Content.ReadFromJsonAsync<LoginResponse>())!;
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", login.Token);
+            return client;
+        }
+
+        public Task<HttpClient> CreateAdminClientAsync() => CreateAuthenticatedClientAsync("svitlana@demo.local", AdminPassword);
+
+        public Task<HttpClient> CreateEmployeeClientAsync() => CreateAuthenticatedClientAsync("andrii@demo.local", EmployeePassword);
     }
 }
