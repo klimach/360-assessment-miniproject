@@ -7,6 +7,10 @@
 Health check: http://localhost:8080/health
 Swagger UI: http://localhost:8080/swagger
 
+## Автентифікація
+
+`POST /api/auth/login` з `{ "email", "password" }` повертає JWT (термін дії 8 год). Ключ підпису задається в `.env` змінною `Jwt__Key` (щонайменше 32 символи).
+
 ## Демо-користувачі
 
 Створюються автоматично під час першого старту Backend. Паролі задаються в `.env`: `Seed__AdminPassword` для Admin і `Seed__EmployeePassword` для решти.

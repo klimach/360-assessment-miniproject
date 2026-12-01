@@ -13,14 +13,15 @@ namespace Assessment.IntegrationTests
 
         public Task DisposeAsync() => _container.DisposeAsync().AsTask();
 
-        public async Task<DbContextOptions<AppDbContext>> CreateMigratedDatabaseAsync()
-        {
-            var connectionString = new NpgsqlConnectionStringBuilder(_container.GetConnectionString())
+        public string CreateDatabaseConnectionString() =>
+            new NpgsqlConnectionStringBuilder(_container.GetConnectionString())
             {
                 Database = $"test_{Guid.NewGuid():N}"
             }.ConnectionString;
 
-            var options = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(connectionString).Options;
+        public async Task<DbContextOptions<AppDbContext>> CreateMigratedDatabaseAsync()
+        {
+            var options = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(CreateDatabaseConnectionString()).Options;
             await using var db = new AppDbContext(options);
             await db.Database.MigrateAsync();
             return options;
