@@ -3,6 +3,8 @@ using Assessment.Api.Common.OpenApi;
 using Assessment.Api.Data;
 using Assessment.Api.Features.Auth;
 
+using Assessment.Api.Features.Competencies;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
@@ -12,6 +14,8 @@ builder.Services.AddPersistence();
 builder.Services.AddJwtAuthentication();
 builder.Services.AddRoleAuthorization();
 builder.Services.AddLoginRateLimiting();
+
+builder.Services.AddCompetencies();
 
 var app = builder.Build();
 
