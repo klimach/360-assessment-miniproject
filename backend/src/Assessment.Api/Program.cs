@@ -2,6 +2,7 @@ using Assessment.Api.Common.Errors;
 using Assessment.Api.Common.OpenApi;
 using Assessment.Api.Data;
 using Assessment.Api.Features.Auth;
+using Assessment.Api.Features.Employees;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +13,7 @@ builder.Services.AddPersistence();
 builder.Services.AddJwtAuthentication();
 builder.Services.AddRoleAuthorization();
 builder.Services.AddLoginRateLimiting();
+builder.Services.AddEmployees();
 
 var app = builder.Build();
 
