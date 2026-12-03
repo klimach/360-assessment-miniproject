@@ -2,13 +2,16 @@ using Assessment.Api.Common.Errors;
 using Assessment.Api.Common.OpenApi;
 using Assessment.Api.Data;
 using Assessment.Api.Features.Auth;
-using Assessment.Api.Features.Employees;
-
 using Assessment.Api.Features.Competencies;
+using Assessment.Api.Features.Employees;
+using Assessment.Api.Features.Templates;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters
+        .Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 builder.Services.AddApiDocumentation();
 builder.Services.AddErrorHandling();
 builder.Services.AddPersistence();
@@ -16,8 +19,8 @@ builder.Services.AddJwtAuthentication();
 builder.Services.AddRoleAuthorization();
 builder.Services.AddLoginRateLimiting();
 builder.Services.AddEmployees();
-
 builder.Services.AddCompetencies();
+builder.Services.AddTemplates();
 
 var app = builder.Build();
 
