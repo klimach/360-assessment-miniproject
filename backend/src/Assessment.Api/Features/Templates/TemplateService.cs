@@ -29,23 +29,13 @@ namespace Assessment.Api.Features.Templates
                 .AsNoTracking()
                 .Where(q => q.TemplateId == id)
                 .OrderBy(q => q.Order)
+                .Select(q => new QuestionResponse(
+                    q.Id, q.Order, q.Type, q.CompetencyId,
+                    db.Competencies.Where(c => c.Id == q.CompetencyId).Select(c => c.Name).FirstOrDefault(),
+                    q.Text))
                 .ToListAsync(ct);
 
-            var competencyIds = questions
-                .Where(q => q.CompetencyId is not null)
-                .Select(q => q.CompetencyId!.Value)
-                .Distinct()
-                .ToList();
-
-            var names = await db.Competencies
-                .AsNoTracking()
-                .Where(c => competencyIds.Contains(c.Id))
-                .ToDictionaryAsync(c => c.Id, c => c.Name, ct);
-
-            return new TemplateDetails(
-                template.Id,
-                template.Name,
-                questions.Select(q => ToResponse(q, q.CompetencyId is { } cid ? names.GetValueOrDefault(cid) : null)).ToList());
+            return new TemplateDetails(template.Id, template.Name, questions);
         }
 
         public async Task<TemplateDetails> CreateAsync(CreateTemplateRequest request, CancellationToken ct = default)
