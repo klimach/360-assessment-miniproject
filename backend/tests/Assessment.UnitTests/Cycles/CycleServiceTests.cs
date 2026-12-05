@@ -19,7 +19,7 @@ namespace Assessment.UnitTests.Cycles
                 .Options;
 
             db = new AppDbContext(options);
-            svc = new CycleService(db);
+            svc = new CycleService(db, new AssignmentMatrixGenerator());
 
             db.Competencies.Add(new Competency { Id = 1, Name = "Комунікація" });
             db.Templates.Add(new Template { Id = 1, Name = "Базова анкета" });
@@ -267,15 +267,6 @@ namespace Assessment.UnitTests.Cycles
         {
             var id = await CreateCycleAsync();
             await svc.StartAsync(id);
-            db.Assignments.Add(new Assignment
-            {
-                CycleId = id,
-                ReviewerId = 2,
-                RevieweeId = 2,
-                Relation = Relation.Self,
-                SubmittedAt = null
-            });
-            await db.SaveChangesAsync();
 
             await svc.CloseAsync(id);
 

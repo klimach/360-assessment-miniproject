@@ -7,7 +7,7 @@ using Npgsql;
 
 namespace Assessment.Api.Features.Cycles
 {
-    public class CycleService(AppDbContext db)
+    public class CycleService(AppDbContext db, IAssignmentMatrixGenerator matrixGenerator)
     {
         public const int MaxNameLength = 200;
 
@@ -77,9 +77,12 @@ namespace Assessment.Api.Features.Cycles
             if (await db.Cycles.AnyAsync(c => c.Status == CycleStatus.Active && c.Id != id, ct))
                 throw new ConflictException("Another cycle is already Active. Only one cycle can be Active at a time.");
 
-            if (!await db.Employees.AnyAsync(e => !e.IsAdmin, ct))
+            var employees = await db.Employees.AsNoTracking().ToListAsync(ct);
+
+            if (!employees.Any(e => !e.IsAdmin))
                 throw new ConflictException("There are no employees to assess (all employees are Admins).");
 
+            db.Assignments.AddRange(matrixGenerator.Generate(cycle.Id, employees));
             cycle.Status = CycleStatus.Active;
 
             try
