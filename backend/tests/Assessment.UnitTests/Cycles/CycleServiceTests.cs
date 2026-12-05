@@ -294,6 +294,123 @@ namespace Assessment.UnitTests.Cycles
         }
 
         [Fact]
+        public async Task GetAssignments_Throws_WhenCycleNotFound()
+        {
+            await Assert.ThrowsAsync<NotFoundException>(() => svc.GetAssignmentsAsync(9999));
+        }
+
+        [Fact]
+        public async Task GetAssignments_ForDraftCycle_ReturnsEmptyListAndZeroProgress()
+        {
+            var id = await CreateCycleAsync();
+
+            var result = await svc.GetAssignmentsAsync(id);
+
+            Assert.Equal(id, result.CycleId);
+            Assert.Equal(CycleStatus.Draft, result.Status);
+            Assert.Equal(0, result.ProgressPercent);
+            Assert.Empty(result.Assignments);
+        }
+
+        [Fact]
+        public async Task GetAssignments_AfterStart_ReturnsAllRowsWithNamesAndZeroProgress()
+        {
+            AddDemoDevelopers();
+            var id = await CreateCycleAsync();
+            await svc.StartAsync(id);
+
+            var result = await svc.GetAssignmentsAsync(id);
+
+            Assert.Equal(CycleStatus.Active, result.Status);
+            Assert.Equal(0, result.ProgressPercent);
+            Assert.Equal(16, result.Assignments.Count);
+            Assert.All(result.Assignments, a => Assert.False(a.IsSubmitted));
+            Assert.Contains(result.Assignments,
+                a => a.ReviewerName == "Марія" && a.RevieweeName == "Андрій" && a.Relation == Relation.Peer);
+            Assert.Contains(result.Assignments,
+                a => a.ReviewerName == "Олена" && a.RevieweeName == "Андрій" && a.Relation == Relation.Manager);
+            Assert.Contains(result.Assignments,
+                a => a.ReviewerName == "Андрій" && a.RevieweeName == "Олена" && a.Relation == Relation.Subordinate);
+        }
+
+        [Fact]
+        public async Task GetAssignments_AfterOneSubmit_Returns6Percent()
+        {
+            AddDemoDevelopers();
+            var id = await CreateCycleAsync();
+            await svc.StartAsync(id);
+            var submitted = await db.Assignments.FirstAsync(a => a.Relation == Relation.Peer);
+            submitted.SubmittedAt = DateTime.UtcNow;
+            await db.SaveChangesAsync();
+
+            var result = await svc.GetAssignmentsAsync(id);
+
+            Assert.Equal(6, result.ProgressPercent);
+            Assert.True(result.Assignments.Single(a => a.Id == submitted.Id).IsSubmitted);
+            Assert.Single(result.Assignments, a => a.IsSubmitted);
+        }
+
+        [Theory]
+        [InlineData(2, 16, 13)]
+        [InlineData(3, 16, 19)]
+        [InlineData(1, 8, 13)]
+        [InlineData(1, 3, 33)]
+        [InlineData(2, 3, 67)]
+        [InlineData(4, 4, 100)]
+        public async Task GetAssignments_RoundsProgressToNearestInteger(int submitted, int total, int expected)
+        {
+            db.Cycles.Add(new Cycle { Id = 1, Name = "Осінь 2026", TemplateId = 1, Status = CycleStatus.Active });
+            for (var i = 0; i < total; i++)
+            {
+                db.Assignments.Add(new Assignment
+                {
+                    CycleId = 1,
+                    ReviewerId = 2,
+                    RevieweeId = 2,
+                    Relation = Relation.Self,
+                    SubmittedAt = i < submitted ? DateTime.UtcNow : null
+                });
+            }
+            await db.SaveChangesAsync();
+
+            var result = await svc.GetAssignmentsAsync(1);
+
+            Assert.Equal(expected, result.ProgressPercent);
+        }
+
+        [Fact]
+        public async Task GetAssignments_ForClosedCycle_StillReturnsMatrixAndProgress()
+        {
+            var id = await CreateCycleAsync();
+            await svc.StartAsync(id);
+            var assignment = await db.Assignments.SingleAsync();
+            assignment.SubmittedAt = DateTime.UtcNow;
+            await db.SaveChangesAsync();
+            await svc.CloseAsync(id);
+
+            var result = await svc.GetAssignmentsAsync(id);
+
+            Assert.Equal(CycleStatus.Closed, result.Status);
+            Assert.Equal(100, result.ProgressPercent);
+            Assert.Single(result.Assignments);
+        }
+
+        [Fact]
+        public async Task GetAssignments_ReturnsOnlyAssignmentsOfRequestedCycle()
+        {
+            var first = await CreateCycleAsync("Перший");
+            await svc.StartAsync(first);
+            await svc.CloseAsync(first);
+            var second = await CreateCycleAsync("Другий");
+            await svc.StartAsync(second);
+
+            var result = await svc.GetAssignmentsAsync(second);
+
+            var ids = await db.Assignments.Where(a => a.CycleId == second).Select(a => a.Id).ToListAsync();
+            Assert.Equal(ids.Order(), result.Assignments.Select(a => a.Id).Order());
+        }
+
+        [Fact]
         public async Task Close_ChangesStatusFromActiveToClosed()
         {
             var id = await CreateCycleAsync();
