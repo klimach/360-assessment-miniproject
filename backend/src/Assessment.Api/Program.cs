@@ -1,6 +1,7 @@
 using Assessment.Api.Common.Errors;
 using Assessment.Api.Common.OpenApi;
 using Assessment.Api.Data;
+using Assessment.Api.Features.Assignments;
 using Assessment.Api.Features.Auth;
 using Assessment.Api.Features.Competencies;
 using Assessment.Api.Features.Cycles;
@@ -23,6 +24,7 @@ builder.Services.AddEmployees();
 builder.Services.AddCompetencies();
 builder.Services.AddTemplates();
 builder.Services.AddCycles();
+builder.Services.AddAssignments();
 
 var app = builder.Build();
 
