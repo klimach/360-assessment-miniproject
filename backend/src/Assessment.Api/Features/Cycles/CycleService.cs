@@ -35,6 +35,32 @@ namespace Assessment.Api.Features.Cycles
                 .FirstOrDefaultAsync(ct)
                 ?? throw new NotFoundException($"Cycle {id} was not found.");
 
+        public async Task<CycleAssignmentsResponse> GetAssignmentsAsync(int id, CancellationToken ct = default)
+        {
+            var status = await db.Cycles
+                .Where(c => c.Id == id)
+                .Select(c => (CycleStatus?)c.Status)
+                .FirstOrDefaultAsync(ct)
+                ?? throw new NotFoundException($"Cycle {id} was not found.");
+
+            if (status == CycleStatus.Draft)
+                return new CycleAssignmentsResponse(id, status, 0, []);
+
+            var assignments = await db.Assignments
+                .AsNoTracking()
+                .Where(a => a.CycleId == id)
+                .OrderBy(a => a.Id)
+                .Select(a => new CycleAssignmentItem(
+                    a.Id,
+                    db.Employees.Where(e => e.Id == a.ReviewerId).Select(e => e.FullName).First(),
+                    db.Employees.Where(e => e.Id == a.RevieweeId).Select(e => e.FullName).First(),
+                    a.Relation,
+                    a.SubmittedAt != null))
+                .ToListAsync(ct);
+
+            return new CycleAssignmentsResponse(id, status, CalculateProgress(assignments), assignments);
+        }
+
         public async Task<CycleDetails> CreateAsync(CreateCycleRequest request, CancellationToken ct = default)
         {
             var name = request.Name?.Trim() ?? string.Empty;
@@ -111,6 +137,11 @@ namespace Assessment.Api.Features.Cycles
 
             return await GetAsync(id, ct);
         }
+
+        private static int CalculateProgress(List<CycleAssignmentItem> assignments) =>
+            assignments.Count == 0
+                ? 0
+                : (int)Math.Round(100.0 * assignments.Count(a => a.IsSubmitted) / assignments.Count, MidpointRounding.AwayFromZero);
 
         private Task<bool> HasRatingQuestionAsync(int templateId, CancellationToken ct) =>
             db.Questions.AnyAsync(q => q.TemplateId == templateId && q.Type == QuestionType.Rating, ct);
