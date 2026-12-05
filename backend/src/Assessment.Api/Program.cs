@@ -3,6 +3,7 @@ using Assessment.Api.Common.OpenApi;
 using Assessment.Api.Data;
 using Assessment.Api.Features.Auth;
 using Assessment.Api.Features.Competencies;
+using Assessment.Api.Features.Cycles;
 using Assessment.Api.Features.Employees;
 using Assessment.Api.Features.Templates;
 using System.Text.Json.Serialization;
@@ -21,6 +22,7 @@ builder.Services.AddLoginRateLimiting();
 builder.Services.AddEmployees();
 builder.Services.AddCompetencies();
 builder.Services.AddTemplates();
+builder.Services.AddCycles();
 
 var app = builder.Build();
 
