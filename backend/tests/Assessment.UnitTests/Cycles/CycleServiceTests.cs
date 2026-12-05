@@ -41,6 +41,21 @@ namespace Assessment.UnitTests.Cycles
         private async Task<int> CreateCycleAsync(string name = "Осінь 2026") =>
             (await svc.CreateAsync(new CreateCycleRequest(name, 1))).Id;
 
+        private void AddDemoDevelopers()
+        {
+            db.Employees.AddRange(
+                new Employee { Id = 3, FullName = "Андрій", Email = "andrii@test.com", PasswordHash = "hash", ManagerId = 2 },
+                new Employee { Id = 4, FullName = "Марія", Email = "maria@test.com", PasswordHash = "hash", ManagerId = 2 },
+                new Employee { Id = 5, FullName = "Іван", Email = "ivan@test.com", PasswordHash = "hash", ManagerId = 2 });
+            db.SaveChanges();
+        }
+
+        private sealed class FailingGenerator : IAssignmentMatrixGenerator
+        {
+            public IReadOnlyList<Assignment> Generate(int cycleId, IEnumerable<Employee> employees) =>
+                throw new InvalidOperationException("Generation failed.");
+        }
+
         [Fact]
         public async Task Create_SetsStatusDraft_AndReturnsTemplateName()
         {
@@ -220,6 +235,62 @@ namespace Assessment.UnitTests.Cycles
             await db.SaveChangesAsync();
 
             await Assert.ThrowsAsync<ConflictException>(() => svc.StartAsync(id));
+        }
+
+        [Fact]
+        public async Task Start_GeneratesAssignmentMatrixForDemoHierarchy()
+        {
+            AddDemoDevelopers();
+            var id = await CreateCycleAsync();
+
+            await svc.StartAsync(id);
+
+            var assignments = await db.Assignments.AsNoTracking().ToListAsync();
+            Assert.Equal(16, assignments.Count);
+            Assert.All(assignments, a => Assert.Equal(id, a.CycleId));
+            Assert.DoesNotContain(assignments, a => a.ReviewerId == 1 || a.RevieweeId == 1);
+        }
+
+        [Fact]
+        public async Task Start_WhenGenerationFails_KeepsDraftAndCreatesNoAssignments()
+        {
+            var failingSvc = new CycleService(db, new FailingGenerator());
+            var id = await CreateCycleAsync();
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() => failingSvc.StartAsync(id));
+
+            db.ChangeTracker.Clear();
+            Assert.Equal(CycleStatus.Draft, (await svc.GetAsync(id)).Status);
+            Assert.Empty(await db.Assignments.ToListAsync());
+        }
+
+        [Fact]
+        public async Task Start_DoesNotGenerateAssignments_WhenStartIsRejected()
+        {
+            var first = await CreateCycleAsync("Перший");
+            var second = await CreateCycleAsync("Другий");
+            await svc.StartAsync(first);
+
+            await Assert.ThrowsAsync<ConflictException>(() => svc.StartAsync(second));
+
+            Assert.DoesNotContain(await db.Assignments.ToListAsync(), a => a.CycleId == second);
+        }
+
+        [Fact]
+        public async Task Matrix_IsSnapshot_NotAffectedByLaterHierarchyChanges()
+        {
+            AddDemoDevelopers();
+            var id = await CreateCycleAsync();
+            await svc.StartAsync(id);
+
+            var andrii = await db.Employees.SingleAsync(e => e.Id == 3);
+            andrii.ManagerId = null;
+            db.Employees.Add(new Employee { Id = 6, FullName = "Новий", Email = "new@test.com", PasswordHash = "hash", ManagerId = 2 });
+            await db.SaveChangesAsync();
+
+            Assert.Equal(16, await db.Assignments.CountAsync(a => a.CycleId == id));
+            Assert.Contains(await db.Assignments.ToListAsync(),
+                a => a.ReviewerId == 2 && a.RevieweeId == 3 && a.Relation == Relation.Manager);
         }
 
         [Fact]
