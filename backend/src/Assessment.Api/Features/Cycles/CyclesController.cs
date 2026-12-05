@@ -20,6 +20,12 @@ namespace Assessment.Api.Features.Cycles
         public async Task<ActionResult<CycleDetails>> Get(int id, CancellationToken ct) =>
             Ok(await service.GetAsync(id, ct));
 
+        [HttpGet("{id:int}/assignments")]
+        [ProducesResponseType<CycleAssignmentsResponse>(StatusCodes.Status200OK)]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<CycleAssignmentsResponse>> GetAssignments(int id, CancellationToken ct) =>
+            Ok(await service.GetAssignmentsAsync(id, ct));
+
         [HttpPost]
         [ProducesResponseType<CycleDetails>(StatusCodes.Status201Created)]
         [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]

@@ -19,7 +19,7 @@ namespace Assessment.UnitTests.Cycles
                 .Options;
 
             db = new AppDbContext(options);
-            svc = new CycleService(db);
+            svc = new CycleService(db, new AssignmentMatrixGenerator());
 
             db.Competencies.Add(new Competency { Id = 1, Name = "Комунікація" });
             db.Templates.Add(new Template { Id = 1, Name = "Базова анкета" });
@@ -40,6 +40,21 @@ namespace Assessment.UnitTests.Cycles
 
         private async Task<int> CreateCycleAsync(string name = "Осінь 2026") =>
             (await svc.CreateAsync(new CreateCycleRequest(name, 1))).Id;
+
+        private void AddDemoDevelopers()
+        {
+            db.Employees.AddRange(
+                new Employee { Id = 3, FullName = "Андрій", Email = "andrii@test.com", PasswordHash = "hash", ManagerId = 2 },
+                new Employee { Id = 4, FullName = "Марія", Email = "maria@test.com", PasswordHash = "hash", ManagerId = 2 },
+                new Employee { Id = 5, FullName = "Іван", Email = "ivan@test.com", PasswordHash = "hash", ManagerId = 2 });
+            db.SaveChanges();
+        }
+
+        private sealed class FailingGenerator : IAssignmentMatrixGenerator
+        {
+            public IReadOnlyList<Assignment> Generate(int cycleId, IEnumerable<Employee> employees) =>
+                throw new InvalidOperationException("Generation failed.");
+        }
 
         [Fact]
         public async Task Create_SetsStatusDraft_AndReturnsTemplateName()
@@ -223,6 +238,179 @@ namespace Assessment.UnitTests.Cycles
         }
 
         [Fact]
+        public async Task Start_GeneratesAssignmentMatrixForDemoHierarchy()
+        {
+            AddDemoDevelopers();
+            var id = await CreateCycleAsync();
+
+            await svc.StartAsync(id);
+
+            var assignments = await db.Assignments.AsNoTracking().ToListAsync();
+            Assert.Equal(16, assignments.Count);
+            Assert.All(assignments, a => Assert.Equal(id, a.CycleId));
+            Assert.DoesNotContain(assignments, a => a.ReviewerId == 1 || a.RevieweeId == 1);
+        }
+
+        [Fact]
+        public async Task Start_WhenGenerationFails_KeepsDraftAndCreatesNoAssignments()
+        {
+            var failingSvc = new CycleService(db, new FailingGenerator());
+            var id = await CreateCycleAsync();
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() => failingSvc.StartAsync(id));
+
+            db.ChangeTracker.Clear();
+            Assert.Equal(CycleStatus.Draft, (await svc.GetAsync(id)).Status);
+            Assert.Empty(await db.Assignments.ToListAsync());
+        }
+
+        [Fact]
+        public async Task Start_DoesNotGenerateAssignments_WhenStartIsRejected()
+        {
+            var first = await CreateCycleAsync("Перший");
+            var second = await CreateCycleAsync("Другий");
+            await svc.StartAsync(first);
+
+            await Assert.ThrowsAsync<ConflictException>(() => svc.StartAsync(second));
+
+            Assert.DoesNotContain(await db.Assignments.ToListAsync(), a => a.CycleId == second);
+        }
+
+        [Fact]
+        public async Task Matrix_IsSnapshot_NotAffectedByLaterHierarchyChanges()
+        {
+            AddDemoDevelopers();
+            var id = await CreateCycleAsync();
+            await svc.StartAsync(id);
+
+            var andrii = await db.Employees.SingleAsync(e => e.Id == 3);
+            andrii.ManagerId = null;
+            db.Employees.Add(new Employee { Id = 6, FullName = "Новий", Email = "new@test.com", PasswordHash = "hash", ManagerId = 2 });
+            await db.SaveChangesAsync();
+
+            Assert.Equal(16, await db.Assignments.CountAsync(a => a.CycleId == id));
+            Assert.Contains(await db.Assignments.ToListAsync(),
+                a => a.ReviewerId == 2 && a.RevieweeId == 3 && a.Relation == Relation.Manager);
+        }
+
+        [Fact]
+        public async Task GetAssignments_Throws_WhenCycleNotFound()
+        {
+            await Assert.ThrowsAsync<NotFoundException>(() => svc.GetAssignmentsAsync(9999));
+        }
+
+        [Fact]
+        public async Task GetAssignments_ForDraftCycle_ReturnsEmptyListAndZeroProgress()
+        {
+            var id = await CreateCycleAsync();
+
+            var result = await svc.GetAssignmentsAsync(id);
+
+            Assert.Equal(id, result.CycleId);
+            Assert.Equal(CycleStatus.Draft, result.Status);
+            Assert.Equal(0, result.ProgressPercent);
+            Assert.Empty(result.Assignments);
+        }
+
+        [Fact]
+        public async Task GetAssignments_AfterStart_ReturnsAllRowsWithNamesAndZeroProgress()
+        {
+            AddDemoDevelopers();
+            var id = await CreateCycleAsync();
+            await svc.StartAsync(id);
+
+            var result = await svc.GetAssignmentsAsync(id);
+
+            Assert.Equal(CycleStatus.Active, result.Status);
+            Assert.Equal(0, result.ProgressPercent);
+            Assert.Equal(16, result.Assignments.Count);
+            Assert.All(result.Assignments, a => Assert.False(a.IsSubmitted));
+            Assert.Contains(result.Assignments,
+                a => a.ReviewerName == "Марія" && a.RevieweeName == "Андрій" && a.Relation == Relation.Peer);
+            Assert.Contains(result.Assignments,
+                a => a.ReviewerName == "Олена" && a.RevieweeName == "Андрій" && a.Relation == Relation.Manager);
+            Assert.Contains(result.Assignments,
+                a => a.ReviewerName == "Андрій" && a.RevieweeName == "Олена" && a.Relation == Relation.Subordinate);
+        }
+
+        [Fact]
+        public async Task GetAssignments_AfterOneSubmit_Returns6Percent()
+        {
+            AddDemoDevelopers();
+            var id = await CreateCycleAsync();
+            await svc.StartAsync(id);
+            var submitted = await db.Assignments.FirstAsync(a => a.Relation == Relation.Peer);
+            submitted.SubmittedAt = DateTime.UtcNow;
+            await db.SaveChangesAsync();
+
+            var result = await svc.GetAssignmentsAsync(id);
+
+            Assert.Equal(6, result.ProgressPercent);
+            Assert.True(result.Assignments.Single(a => a.Id == submitted.Id).IsSubmitted);
+            Assert.Single(result.Assignments, a => a.IsSubmitted);
+        }
+
+        [Theory]
+        [InlineData(2, 16, 13)]
+        [InlineData(3, 16, 19)]
+        [InlineData(1, 8, 13)]
+        [InlineData(1, 3, 33)]
+        [InlineData(2, 3, 67)]
+        [InlineData(4, 4, 100)]
+        public async Task GetAssignments_RoundsProgressToNearestInteger(int submitted, int total, int expected)
+        {
+            db.Cycles.Add(new Cycle { Id = 1, Name = "Осінь 2026", TemplateId = 1, Status = CycleStatus.Active });
+            for (var i = 0; i < total; i++)
+            {
+                db.Assignments.Add(new Assignment
+                {
+                    CycleId = 1,
+                    ReviewerId = 2,
+                    RevieweeId = 2,
+                    Relation = Relation.Self,
+                    SubmittedAt = i < submitted ? DateTime.UtcNow : null
+                });
+            }
+            await db.SaveChangesAsync();
+
+            var result = await svc.GetAssignmentsAsync(1);
+
+            Assert.Equal(expected, result.ProgressPercent);
+        }
+
+        [Fact]
+        public async Task GetAssignments_ForClosedCycle_StillReturnsMatrixAndProgress()
+        {
+            var id = await CreateCycleAsync();
+            await svc.StartAsync(id);
+            var assignment = await db.Assignments.SingleAsync();
+            assignment.SubmittedAt = DateTime.UtcNow;
+            await db.SaveChangesAsync();
+            await svc.CloseAsync(id);
+
+            var result = await svc.GetAssignmentsAsync(id);
+
+            Assert.Equal(CycleStatus.Closed, result.Status);
+            Assert.Equal(100, result.ProgressPercent);
+            Assert.Single(result.Assignments);
+        }
+
+        [Fact]
+        public async Task GetAssignments_ReturnsOnlyAssignmentsOfRequestedCycle()
+        {
+            var first = await CreateCycleAsync("Перший");
+            await svc.StartAsync(first);
+            await svc.CloseAsync(first);
+            var second = await CreateCycleAsync("Другий");
+            await svc.StartAsync(second);
+
+            var result = await svc.GetAssignmentsAsync(second);
+
+            var ids = await db.Assignments.Where(a => a.CycleId == second).Select(a => a.Id).ToListAsync();
+            Assert.Equal(ids.Order(), result.Assignments.Select(a => a.Id).Order());
+        }
+
+        [Fact]
         public async Task Close_ChangesStatusFromActiveToClosed()
         {
             var id = await CreateCycleAsync();
@@ -267,15 +455,6 @@ namespace Assessment.UnitTests.Cycles
         {
             var id = await CreateCycleAsync();
             await svc.StartAsync(id);
-            db.Assignments.Add(new Assignment
-            {
-                CycleId = id,
-                ReviewerId = 2,
-                RevieweeId = 2,
-                Relation = Relation.Self,
-                SubmittedAt = null
-            });
-            await db.SaveChangesAsync();
 
             await svc.CloseAsync(id);
 

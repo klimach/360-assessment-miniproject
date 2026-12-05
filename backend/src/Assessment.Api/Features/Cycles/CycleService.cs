@@ -7,7 +7,7 @@ using Npgsql;
 
 namespace Assessment.Api.Features.Cycles
 {
-    public class CycleService(AppDbContext db)
+    public class CycleService(AppDbContext db, IAssignmentMatrixGenerator matrixGenerator)
     {
         public const int MaxNameLength = 200;
 
@@ -34,6 +34,32 @@ namespace Assessment.Api.Features.Cycles
                     c.Status))
                 .FirstOrDefaultAsync(ct)
                 ?? throw new NotFoundException($"Cycle {id} was not found.");
+
+        public async Task<CycleAssignmentsResponse> GetAssignmentsAsync(int id, CancellationToken ct = default)
+        {
+            var status = await db.Cycles
+                .Where(c => c.Id == id)
+                .Select(c => (CycleStatus?)c.Status)
+                .FirstOrDefaultAsync(ct)
+                ?? throw new NotFoundException($"Cycle {id} was not found.");
+
+            if (status == CycleStatus.Draft)
+                return new CycleAssignmentsResponse(id, status, 0, []);
+
+            var assignments = await db.Assignments
+                .AsNoTracking()
+                .Where(a => a.CycleId == id)
+                .OrderBy(a => a.Id)
+                .Select(a => new CycleAssignmentItem(
+                    a.Id,
+                    db.Employees.Where(e => e.Id == a.ReviewerId).Select(e => e.FullName).First(),
+                    db.Employees.Where(e => e.Id == a.RevieweeId).Select(e => e.FullName).First(),
+                    a.Relation,
+                    a.SubmittedAt != null))
+                .ToListAsync(ct);
+
+            return new CycleAssignmentsResponse(id, status, CalculateProgress(assignments), assignments);
+        }
 
         public async Task<CycleDetails> CreateAsync(CreateCycleRequest request, CancellationToken ct = default)
         {
@@ -77,9 +103,12 @@ namespace Assessment.Api.Features.Cycles
             if (await db.Cycles.AnyAsync(c => c.Status == CycleStatus.Active && c.Id != id, ct))
                 throw new ConflictException("Another cycle is already Active. Only one cycle can be Active at a time.");
 
-            if (!await db.Employees.AnyAsync(e => !e.IsAdmin, ct))
+            var employees = await db.Employees.AsNoTracking().ToListAsync(ct);
+
+            if (!employees.Any(e => !e.IsAdmin))
                 throw new ConflictException("There are no employees to assess (all employees are Admins).");
 
+            db.Assignments.AddRange(matrixGenerator.Generate(cycle.Id, employees));
             cycle.Status = CycleStatus.Active;
 
             try
@@ -108,6 +137,11 @@ namespace Assessment.Api.Features.Cycles
 
             return await GetAsync(id, ct);
         }
+
+        private static int CalculateProgress(List<CycleAssignmentItem> assignments) =>
+            assignments.Count == 0
+                ? 0
+                : (int)Math.Round(100.0 * assignments.Count(a => a.IsSubmitted) / assignments.Count, MidpointRounding.AwayFromZero);
 
         private Task<bool> HasRatingQuestionAsync(int templateId, CancellationToken ct) =>
             db.Questions.AnyAsync(q => q.TemplateId == templateId && q.Type == QuestionType.Rating, ct);
