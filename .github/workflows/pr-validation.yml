@@ -26,7 +26,7 @@ jobs:
           script: |
             const pr = context.payload.pull_request;
             const { owner, repo } = context.repo;
-            const isMergePr = pr.head.ref === 'dev' && pr.base.ref === 'main';
+            const isMergePr = pr.head.ref === 'dev' && (pr.base.ref === 'main' || pr.base.ref.startsWith('feature/'));
             const errors = [];
 
             const title = pr.title.match(/^(Chore|Task|Feature|Bug) #(\d+): \S.*$/);
