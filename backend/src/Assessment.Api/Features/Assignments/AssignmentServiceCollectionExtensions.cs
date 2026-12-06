@@ -5,6 +5,7 @@
         public static IServiceCollection AddAssignments(this IServiceCollection services)
         {
             services.AddScoped<AssignmentService>();
+            services.AddScoped<SubmissionService>();
             return services;
         }
     }
