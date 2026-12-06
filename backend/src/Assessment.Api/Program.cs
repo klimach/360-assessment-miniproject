@@ -6,6 +6,7 @@ using Assessment.Api.Features.Auth;
 using Assessment.Api.Features.Competencies;
 using Assessment.Api.Features.Cycles;
 using Assessment.Api.Features.Employees;
+using Assessment.Api.Features.Reports;
 using Assessment.Api.Features.Templates;
 using System.Text.Json.Serialization;
 
@@ -25,6 +26,7 @@ builder.Services.AddCompetencies();
 builder.Services.AddTemplates();
 builder.Services.AddCycles();
 builder.Services.AddAssignments();
+builder.Services.AddReports();
 
 var app = builder.Build();
 
