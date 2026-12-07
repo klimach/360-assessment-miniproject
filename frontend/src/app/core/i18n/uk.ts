@@ -16,6 +16,7 @@ export const uk: Record<TranslationKey, string> = {
   'common.nothingFound': 'Нічого не знайдено',
   'common.edit': 'Редагувати',
   'common.delete': 'Видалити',
+  'common.name': 'Назва',
   'form.required': 'Обов’язкове поле',
 
   'nav.employees': 'Employees',
@@ -41,11 +42,13 @@ export const uk: Record<TranslationKey, string> = {
 
   'competencies.subtitle': 'Rating-питання групуються за компетенціями в Report',
   'competencies.new': 'Нова компетенція',
+  'competencies.newHint': 'Назва має бути унікальною.',
   'competencies.empty': 'Компетенцій поки немає',
   'competencies.created': 'Компетенцію створено',
 
   'templates.subtitle': 'Cycle використовує один Template для всіх анкет',
   'templates.new': 'Новий Template',
+  'templates.newHint': 'Після створення відкриється сторінка Template, де можна додати питання.',
   'templates.empty': 'Template поки немає',
   'templates.created': 'Template створено',
   'templates.questionCount': 'Питань: {count}',
@@ -129,6 +132,7 @@ export const uk: Record<TranslationKey, string> = {
   'relation.you.Peer': 'Ви — Peer',
   'relation.you.Subordinate': 'Ви — Subordinate',
 
+  'assignments.subtitle': 'Анкети поточного Active Cycle',
   'assignments.cycle': 'Cycle: {name}',
   'assignments.progress': 'анкет надіслано',
   'assignments.reviewee': 'Кого оцінити',

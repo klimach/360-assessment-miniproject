@@ -1,7 +1,11 @@
 <div class="page">
   <app-page-header
     [title]="'nav.assignments' | t"
-    [subtitle]="cycleName() ? i18n.t('assignments.cycle', { name: cycleName()! }) : null"
+    [subtitle]="
+      cycleName()
+        ? i18n.t('assignments.cycle', { name: cycleName()! })
+        : i18n.t('assignments.subtitle')
+    "
   />
 
   @if (assignments.isLoading() && !assignments.hasValue()) {

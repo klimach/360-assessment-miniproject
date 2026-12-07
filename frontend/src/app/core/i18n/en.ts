@@ -14,6 +14,7 @@ export const en = {
   'common.nothingFound': 'Nothing found',
   'common.edit': 'Edit',
   'common.delete': 'Delete',
+  'common.name': 'Name',
   'form.required': 'Required field',
 
   'nav.employees': 'Employees',
@@ -39,11 +40,13 @@ export const en = {
 
   'competencies.subtitle': 'Rating questions are grouped by competency in Reports',
   'competencies.new': 'New competency',
+  'competencies.newHint': 'The name must be unique.',
   'competencies.empty': 'No competencies yet',
   'competencies.created': 'Competency created',
 
   'templates.subtitle': 'A Cycle uses one Template for all questionnaires',
   'templates.new': 'New template',
+  'templates.newHint': 'After creating, you will add questions on the Template page.',
   'templates.empty': 'No templates yet',
   'templates.created': 'Template created',
   'templates.questionCount': 'Questions: {count}',
@@ -128,6 +131,7 @@ export const en = {
   'relation.you.Peer': 'You are Peer',
   'relation.you.Subordinate': 'You are Subordinate',
 
+  'assignments.subtitle': 'Questionnaires of the current Active Cycle',
   'assignments.cycle': 'Cycle: {name}',
   'assignments.progress': 'questionnaires submitted',
   'assignments.reviewee': 'Whom to assess',

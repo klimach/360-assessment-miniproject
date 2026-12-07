@@ -33,10 +33,14 @@ import { EmptyState, LoadError, Loading } from '../../shared/state';
     <div class="page narrow">
       <app-page-header [title]="'nav.templates' | t" [subtitle]="'templates.subtitle' | t" />
 
-      <div class="card">
-        <form class="create" [formGroup]="form" (ngSubmit)="create()">
-          <mat-form-field appearance="outline">
-            <mat-label>{{ 'templates.new' | t }}</mat-label>
+      <div class="card form-card">
+        <div class="form-card-head">
+          <h2>{{ 'templates.new' | t }}</h2>
+          <p>{{ 'templates.newHint' | t }}</p>
+        </div>
+        <form class="form-row" [formGroup]="form" (ngSubmit)="create()">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'common.name' | t }}</mat-label>
             <input matInput formControlName="name" maxlength="200" />
             @if (form.controls.name.hasError('required')) {
               <mat-error>{{ 'form.required' | t }}</mat-error>
@@ -50,11 +54,13 @@ import { EmptyState, LoadError, Loading } from '../../shared/state';
           </button>
         </form>
         @for (message of errors(); track message) {
-          <div class="banner error inset" role="alert">
+          <div class="banner error" role="alert">
             <mat-icon>error</mat-icon><span>{{ message }}</span>
           </div>
         }
+      </div>
 
+      <div class="card list-card">
         @if (templates.isLoading() && !templates.hasValue()) {
           <app-loading />
         } @else if (errorMessage(); as message) {
@@ -86,9 +92,6 @@ import { EmptyState, LoadError, Loading } from '../../shared/state';
   styles: `
     .narrow {
       max-width: 760px;
-    }
-    .inset {
-      margin: 0 20px 16px;
     }
     .list li {
       padding: 4px 0;
