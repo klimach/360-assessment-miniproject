@@ -1,6 +1,11 @@
 import { HttpClient, httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormGroupDirective,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -32,7 +37,7 @@ import { EmptyState, LoadError, Loading } from '../../shared/state';
       <app-page-header [title]="'nav.competencies' | t" [subtitle]="'competencies.subtitle' | t" />
 
       <div class="card">
-        <form class="create" [formGroup]="form" (ngSubmit)="create()">
+        <form class="create" [formGroup]="form" #formDir="ngForm" (ngSubmit)="create(formDir)">
           <mat-form-field appearance="outline">
             <mat-label>{{ 'competencies.new' | t }}</mat-label>
             <input matInput formControlName="name" maxlength="100" />
@@ -104,7 +109,7 @@ export class Competencies {
     name: ['', [Validators.required, Validators.maxLength(100)]],
   });
 
-  protected create(): void {
+  protected create(formDir: FormGroupDirective): void {
     const name = this.form.controls.name.value.trim();
     if (!name) {
       this.form.controls.name.setValue('');
@@ -116,7 +121,7 @@ export class Competencies {
     this.http.post<Competency>('/api/competencies', { name }).subscribe({
       next: () => {
         this.saving.set(false);
-        this.form.reset();
+        formDir.resetForm();
         this.notifier.info('competencies.created');
         this.competencies.reload();
       },

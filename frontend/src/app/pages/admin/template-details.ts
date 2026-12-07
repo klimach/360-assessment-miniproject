@@ -1,7 +1,12 @@
 import { HttpClient, httpResource } from '@angular/common/http';
 import { Component, computed, inject, input, numberAttribute, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormGroupDirective,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatDialog } from '@angular/material/dialog';
@@ -158,7 +163,7 @@ export class TemplateDetails {
     });
   }
 
-  protected add(): void {
+  protected add(formDir: FormGroupDirective): void {
     const text = this.form.controls.text.value.trim();
     if (!text) this.form.controls.text.setValue('');
     if (this.form.invalid) {
@@ -177,7 +182,7 @@ export class TemplateDetails {
       .subscribe({
         next: () => {
           this.saving.set(false);
-          this.form.reset({
+          formDir.resetForm({
             type,
             text: '',
             competencyId: type === 'Rating' ? competencyId : null,

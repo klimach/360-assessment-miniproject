@@ -14,7 +14,7 @@
       [subtitle]="'templates.questionCount' | t: { count: questions().length }"
     />
 
-    <form class="card question-form" [formGroup]="form" (ngSubmit)="add()">
+    <form class="card question-form" [formGroup]="form" #formDir="ngForm" (ngSubmit)="add(formDir)">
       <h2>{{ 'templates.addQuestion' | t }}</h2>
       <mat-button-toggle-group
         formControlName="type"
