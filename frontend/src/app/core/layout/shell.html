@@ -1,0 +1,87 @@
+<mat-sidenav-container class="container">
+  <mat-sidenav
+    class="sidenav"
+    [mode]="handset() ? 'over' : 'side'"
+    [opened]="!handset()"
+    [fixedInViewport]="handset()"
+  >
+    <a class="brand" routerLink="/" (click)="onNavigate()">
+      <app-logo />
+      <span>{{ 'app.name' | t }}</span>
+    </a>
+
+    <nav>
+      <div class="section-label">{{ 'nav.main' | t }}</div>
+      <mat-nav-list>
+        @for (item of mainItems; track item.path) {
+          <a
+            mat-list-item
+            [routerLink]="item.path"
+            routerLinkActive
+            #rla="routerLinkActive"
+            [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+            [activated]="rla.isActive"
+            (click)="onNavigate()"
+          >
+            <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+            <span matListItemTitle>{{ item.label | t }}</span>
+          </a>
+        }
+      </mat-nav-list>
+
+      @if (adminItems().length) {
+        <div class="section-label">{{ 'nav.admin' | t }}</div>
+        <mat-nav-list>
+          @for (item of adminItems(); track item.path) {
+            <a
+              mat-list-item
+              [routerLink]="item.path"
+              routerLinkActive
+              #rla="routerLinkActive"
+              [activated]="rla.isActive"
+              (click)="onNavigate()"
+            >
+              <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+              <span matListItemTitle>{{ item.label | t }}</span>
+            </a>
+          }
+        </mat-nav-list>
+      }
+    </nav>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="content">
+    <mat-toolbar class="toolbar">
+      @if (handset()) {
+        <button mat-icon-button (click)="sidenav().toggle()" [attr.aria-label]="'nav.menu' | t">
+          <mat-icon>menu</mat-icon>
+        </button>
+        <app-logo class="toolbar-logo" />
+      }
+      <span class="spacer"></span>
+      <app-preferences />
+      <button mat-button class="user" [matMenuTriggerFor]="userMenu">
+        <span class="avatar">{{ initials() }}</span>
+        @if (!handset()) {
+          <span class="user-name">{{ auth.fullName() }}</span>
+        }
+        <mat-icon iconPositionEnd>expand_more</mat-icon>
+      </button>
+      <mat-menu #userMenu="matMenu" xPosition="before">
+        <div class="user-card">
+          <div class="user-card-name">{{ auth.fullName() }}</div>
+          <div class="user-card-role">{{ 'role.' + auth.session()?.role | t }}</div>
+        </div>
+        <mat-divider />
+        <button mat-menu-item (click)="auth.logout()">
+          <mat-icon>logout</mat-icon>
+          <span>{{ 'user.logout' | t }}</span>
+        </button>
+      </mat-menu>
+    </mat-toolbar>
+
+    <main class="main">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

@@ -3,8 +3,21 @@ services:
     image: ${BACKEND_IMAGE:?BACKEND_IMAGE is required}
     env_file: .env
     restart: unless-stopped
+    expose:
+      - "8080"
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  frontend:
+    image: ${FRONTEND_IMAGE:?FRONTEND_IMAGE is required}
+    restart: unless-stopped
+    depends_on:
+      - backend
     ports:
-      - "80:8080"
+      - "80:80"
     logging:
       driver: json-file
       options:

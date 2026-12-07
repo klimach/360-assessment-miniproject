@@ -11,7 +11,8 @@ concurrency:
 
 env:
   AWS_REGION: eu-central-1
-  ECR_REPOSITORY: assessment-backend
+  BACKEND_REPOSITORY: assessment-backend
+  FRONTEND_REPOSITORY: assessment-frontend
   EC2_USER: ec2-user
   APP_DIR: /opt/assessment
 
@@ -36,14 +37,18 @@ jobs:
         id: ecr
         uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Build and push image
+      - name: Build and push images
         id: image
         env:
-          IMAGE: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+          BACKEND_IMAGE: ${{ steps.ecr.outputs.registry }}/${{ env.BACKEND_REPOSITORY }}:${{ github.sha }}
+          FRONTEND_IMAGE: ${{ steps.ecr.outputs.registry }}/${{ env.FRONTEND_REPOSITORY }}:${{ github.sha }}
         run: |
-          docker build -t "$IMAGE" backend
-          docker push "$IMAGE"
-          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+          docker build -t "$BACKEND_IMAGE" backend
+          docker build -t "$FRONTEND_IMAGE" frontend
+          docker push "$BACKEND_IMAGE"
+          docker push "$FRONTEND_IMAGE"
+          echo "backend=$BACKEND_IMAGE" >> "$GITHUB_OUTPUT"
+          echo "frontend=$FRONTEND_IMAGE" >> "$GITHUB_OUTPUT"
 
       - name: Setup SSH
         env:
@@ -58,7 +63,8 @@ jobs:
       - name: Deploy to EC2
         env:
           EC2_HOST: ${{ secrets.EC2_HOST }}
-          IMAGE: ${{ steps.image.outputs.image }}
+          BACKEND_IMAGE: ${{ steps.image.outputs.backend }}
+          FRONTEND_IMAGE: ${{ steps.image.outputs.frontend }}
           REGISTRY: ${{ steps.ecr.outputs.registry }}
         run: |
           scp -i ~/.ssh/ec2 deploy/docker-compose.yml "$EC2_USER@$EC2_HOST:$APP_DIR/docker-compose.yml"
@@ -66,7 +72,8 @@ jobs:
           set -euo pipefail
           cd "$APP_DIR"
           aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$REGISTRY"
-          export BACKEND_IMAGE="$IMAGE"
+          export BACKEND_IMAGE="$BACKEND_IMAGE"
+          export FRONTEND_IMAGE="$FRONTEND_IMAGE"
           docker compose pull
           docker compose up -d
           docker image prune -af
@@ -77,7 +84,7 @@ jobs:
           EC2_HOST: ${{ secrets.EC2_HOST }}
         run: |
           for i in $(seq 1 12); do
-            if curl -fsS "http://$EC2_HOST/health"; then exit 0; fi
+            if curl -fsS "http://$EC2_HOST/health" && curl -fsS -o /dev/null "http://$EC2_HOST/"; then exit 0; fi
             sleep 5
           done
           echo "Health check failed"

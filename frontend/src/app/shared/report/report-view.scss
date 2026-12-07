@@ -1,0 +1,163 @@
+:host {
+  display: block;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 16px;
+
+  @media (max-width: 1099px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.card {
+  padding: 20px 24px;
+}
+
+h2 {
+  margin: 0 0 4px;
+  font: var(--mat-sys-title-medium);
+}
+
+.hint,
+.footnote,
+.muted {
+  margin: 0 0 12px;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
+.footnote {
+  margin: 12px 0 0;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  margin-top: 12px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 12px 6px;
+  text-align: left;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  vertical-align: middle;
+}
+
+thead th {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+tbody th {
+  font: var(--mat-sys-title-small);
+}
+
+tbody tr:last-child > * {
+  border-bottom: none;
+}
+
+.num {
+  min-width: 64px;
+}
+
+.overall {
+  background: color-mix(in srgb, var(--mat-sys-primary) 6%, transparent);
+}
+
+.value {
+  display: block;
+  font: var(--mat-sys-title-small);
+  font-variant-numeric: tabular-nums;
+
+  &.strong {
+    color: var(--mat-sys-primary);
+    font-weight: 700;
+  }
+}
+
+.bar {
+  display: block;
+  height: 4px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: var(--mat-sys-surface-container-highest);
+  overflow: hidden;
+
+  > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--mat-sys-secondary);
+  }
+
+  &.self > span {
+    background: var(--mat-sys-tertiary);
+  }
+
+  &.strong > span {
+    background: var(--mat-sys-primary);
+  }
+}
+
+.insufficient {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-small);
+  cursor: help;
+
+  mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+}
+
+.texts {
+  margin-top: 32px;
+
+  > h2 {
+    margin-bottom: 12px;
+  }
+}
+
+.text-group {
+  margin-bottom: 12px;
+
+  h3 {
+    margin: 0 0 12px;
+    font: var(--mat-sys-title-small);
+  }
+
+  h3:not(:first-child) {
+    margin-top: 20px;
+  }
+
+  &.self {
+    border-left: 4px solid var(--mat-sys-tertiary);
+  }
+}
+
+blockquote {
+  margin: 0 0 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container);
+  font: var(--mat-sys-body-medium);
+  white-space: pre-line;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
