@@ -1,19 +1,43 @@
 # 360° Assessment
 
-Навчальний вебзастосунок для оцінювання співробітників за методом 360°.
+Застосунок для оцінювання співробітників за методом 360°: Admin запускає Cycle, співробітники заповнюють анкети одне на одного, після закриття Cycle кожен бачить свій Report.
 
-Задачі та прогрес — у [GitHub Project](https://github.com/users/klimach/projects/2) та [Issues](https://github.com/klimach/360-assessment-miniproject/issues).
+> **Статус:** Backend готовий, працює через Swagger. Frontend (Angular) — TODO, див. [Feature #25](https://github.com/klimach/360-assessment-miniproject/issues/25).
 
-Health check: http://localhost:8080/health
-Swagger UI: http://localhost:8080/swagger
+- Застосунок в AWS: http://63.179.79.253 · [Swagger](http://63.179.79.253/swagger) · [Health](http://63.179.79.253/health)
+- Задачі: [GitHub Project](https://github.com/users/klimach/projects/2) · [Issues](https://github.com/klimach/360-assessment-miniproject/issues)
 
-## Автентифікація
+## Стек
 
-`POST /api/auth/login` з `{ "email", "password" }` повертає JWT (термін дії 8 год). Ключ підпису задається в `.env` змінною `Jwt__Key` (щонайменше 32 символи).
+ASP.NET Core 10 · EF Core · PostgreSQL 16 · JWT · xUnit + Testcontainers · Docker · GitHub Actions · AWS (ECR, EC2, RDS)
+
+```
+backend/
+  src/Assessment.Domain        сутності та enum
+  src/Assessment.Api           контролери, сервіси, EF Core, міграції
+  tests/Assessment.UnitTests
+  tests/Assessment.IntegrationTests
+frontend/                      TODO
+deploy/                        docker-compose і .env для EC2
+```
+
+## Локальний запуск
+
+Потрібен Docker.
+
+```bash
+cp .env.example .env    # замінити placeholder-значення
+docker compose up --build
+```
+
+- API: http://localhost:8080
+- Swagger: http://localhost:8080/swagger
+
+Міграції та демо-дані застосовуються автоматично під час старту.
 
 ## Демо-користувачі
 
-Створюються автоматично під час першого старту Backend. Паролі задаються в `.env`: `Seed__AdminPassword` для Admin і `Seed__EmployeePassword` для решти.
+Паролі задаються в `.env`: `Seed__AdminPassword` для Admin, `Seed__EmployeePassword` для решти.
 
 | Ім'я | Email | Роль | Керівник |
 |---|---|---|---|
@@ -23,37 +47,30 @@ Swagger UI: http://localhost:8080/swagger
 | Марія | `maria@demo.local` | Employee | Олена |
 | Іван | `ivan@demo.local` | Employee | Олена |
 
-## Розгортання в AWS
+`POST /api/auth/login` з `{ "email", "password" }` повертає JWT (8 год). У Swagger — кнопка **Authorize**.
 
-Кожен push у `dev` запускає `.github/workflows/deploy.yml`: збирає Docker image Backend з тегом SHA коміту, пушить в ECR, по SSH оновлює контейнер на EC2 і перевіряє `GET /health` протягом ~1 хв.
+## Тести
 
-- Застосунок: http://63.179.79.253
-- Swagger UI: http://63.179.79.253/swagger
-- Health check: http://63.179.79.253/health
+Потрібні .NET 10 SDK і запущений Docker (інтеграційні тести піднімають PostgreSQL через Testcontainers).
 
-### Інфраструктура (`eu-central-1`)
+```bash
+cd backend
+dotnet test Assessment.slnx
+```
 
-| Ресурс | Назва | Опис |
+## CI/CD
+
+- **CI** — build і тести на кожен PR у `dev`, `main`, `feature/**`.
+- **PR Validation** — формат назви `Type #N: опис`, `Closes #N`, лейбли.
+- **Deploy** — кожен push у `dev`: Docker image → ECR → EC2, далі перевірка `/health`.
+
+## AWS (`eu-central-1`)
+
+| Ресурс | Назва | Призначення |
 |---|---|---|
-| ECR | `assessment-backend` | Docker images Backend, зберігаються останні 10 |
-| EC2 | `smp360-backend` | `t3.micro`, Amazon Linux 2023, Docker + Compose, Elastic IP |
-| RDS | `smp360-db` | PostgreSQL 16, `db.t4g.micro`, без публічного доступу |
-| Security group | `smp360-ec2` | Вхідні 22 і 80 |
-| Security group | `smp360-rds` | Вхідний 5432 лише з `smp360-ec2` |
-| IAM role | `smp360-ec2` | Instance profile EC2, читання з ECR |
-| IAM user | `smp360-gh-deployer` | Ключі для GitHub Actions, лише push в `assessment-backend` |
+| ECR | `assessment-backend` | Docker images Backend |
+| EC2 | `smp360-backend` | `t3.micro`, Docker Compose, Elastic IP |
+| RDS | `smp360-db` | PostgreSQL 16, без публічного доступу |
+| IAM user | `smp360-gh-deployer` | Ключі для GitHub Actions |
 
-Міграції БД застосовуються автоматично під час старту Backend.
-
-### Секрети
-
-GitHub Secrets: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` (користувач `smp360-gh-deployer`), `EC2_HOST`, `EC2_SSH_KEY`.
-
-На EC2 у `/opt/assessment/.env` (формат — `deploy/.env.example`): рядок підключення до RDS, `Jwt__Key`, паролі демо-користувачів. Файл не зберігається в репозиторії.
-
-### Як повторити розгортання
-
-1. Створити ресурси з таблиці вище. EC2 — з instance profile `smp360-ec2` і user data, що встановлює Docker, Docker Compose plugin і створює `/opt/assessment`.
-2. Заповнити `/opt/assessment/.env` на EC2 за зразком `deploy/.env.example`.
-3. Додати GitHub Secrets.
-4. Запустити workflow **Deploy** вручну (`workflow_dispatch`) або зробити push у `dev`.
+GitHub Secrets: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `EC2_HOST`, `EC2_SSH_KEY`. На EC2 — `/opt/assessment/.env` за зразком `deploy/.env.example`.
