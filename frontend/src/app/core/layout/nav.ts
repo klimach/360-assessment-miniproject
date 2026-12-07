@@ -18,6 +18,13 @@ export const NAV_ITEMS: NavItem[] = [
   },
   { path: '/reports', icon: 'insights', label: 'nav.reports', description: 'nav.reportsDesc' },
   {
+    path: '/admin/cycles',
+    icon: 'autorenew',
+    label: 'nav.cycles',
+    description: 'nav.cyclesDesc',
+    admin: true,
+  },
+  {
     path: '/admin/employees',
     icon: 'group',
     label: 'nav.employees',

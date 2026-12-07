@@ -2,7 +2,7 @@
 
 Застосунок для оцінювання співробітників за методом 360°: Admin запускає Cycle, співробітники заповнюють анкети одне на одного, після закриття Cycle кожен бачить свій Report.
 
-> **Статус:** Backend готовий, працює через Swagger. Frontend (Angular) — TODO, див. [Feature #25](https://github.com/klimach/360-assessment-miniproject/issues/25).
+> **Статус:** Backend і Frontend (Angular, [Feature #25](https://github.com/klimach/360-assessment-miniproject/issues/25)) готові: увесь сценарій від запуску Cycle до Report проходить у браузері.
 
 - Застосунок в AWS: http://63.179.79.253 · [Swagger](http://63.179.79.253/swagger) · [Health](http://63.179.79.253/health)
 - Задачі: [GitHub Project](https://github.com/users/klimach/projects/2) · [Issues](https://github.com/klimach/360-assessment-miniproject/issues)

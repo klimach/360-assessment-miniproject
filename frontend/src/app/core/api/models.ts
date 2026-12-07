@@ -105,3 +105,35 @@ export interface TemplateDetails {
   name: string;
   questions: TemplateQuestion[];
 }
+
+export type CycleStatus = 'Draft' | 'Active' | 'Closed';
+
+export interface CycleListItem {
+  id: number;
+  name: string;
+  templateName: string;
+  status: CycleStatus;
+}
+
+export interface CycleDetails {
+  id: number;
+  name: string;
+  templateId: number;
+  templateName: string;
+  status: CycleStatus;
+}
+
+export interface CycleAssignment {
+  id: number;
+  reviewerName: string;
+  revieweeName: string;
+  relation: Relation;
+  isSubmitted: boolean;
+}
+
+export interface CycleAssignments {
+  cycleId: number;
+  status: CycleStatus;
+  progressPercent: number;
+  assignments: CycleAssignment[];
+}

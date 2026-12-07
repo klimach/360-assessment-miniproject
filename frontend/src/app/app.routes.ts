@@ -47,7 +47,23 @@ export const routes: Routes = [
         path: 'admin',
         canActivate: [adminGuard],
         children: [
-          { path: '', pathMatch: 'full', redirectTo: 'employees' },
+          { path: '', pathMatch: 'full', redirectTo: 'cycles' },
+          {
+            path: 'cycles',
+            title: 'nav.cycles',
+            loadComponent: () => import('./pages/admin/cycles').then((m) => m.Cycles),
+          },
+          {
+            path: 'cycles/:id',
+            title: 'nav.cycles',
+            loadComponent: () => import('./pages/admin/cycle-details').then((m) => m.CycleDetails),
+          },
+          {
+            path: 'cycles/:id/reports/:employeeId',
+            title: 'nav.reports',
+            loadComponent: () =>
+              import('./pages/admin/employee-report').then((m) => m.EmployeeReport),
+          },
           {
             path: 'employees',
             title: 'nav.employees',
