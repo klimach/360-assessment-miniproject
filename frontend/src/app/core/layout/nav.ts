@@ -8,4 +8,12 @@ export interface NavItem {
   admin?: boolean;
 }
 
-export const NAV_ITEMS: NavItem[] = [{ path: '/', icon: 'home', label: 'nav.home' }];
+export const NAV_ITEMS: NavItem[] = [
+  { path: '/', icon: 'home', label: 'nav.home' },
+  {
+    path: '/assignments',
+    icon: 'assignment',
+    label: 'nav.assignments',
+    description: 'nav.assignmentsDesc',
+  },
+];

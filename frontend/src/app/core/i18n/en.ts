@@ -24,6 +24,47 @@ export const en = {
   'nav.home': 'Home',
   'nav.menu': 'Menu',
 
+  'nav.assignments': 'My Assignments',
+  'nav.assignmentsDesc': 'Questionnaires you need to fill in',
+
+  'relation.Self': 'Self',
+  'relation.Manager': 'Manager',
+  'relation.Peer': 'Peer',
+  'relation.Subordinate': 'Subordinate',
+  'relation.you.Self': 'Self-assessment',
+  'relation.you.Manager': 'You are Manager',
+  'relation.you.Peer': 'You are Peer',
+  'relation.you.Subordinate': 'You are Subordinate',
+
+  'assignments.cycle': 'Cycle: {name}',
+  'assignments.progress': 'questionnaires submitted',
+  'assignments.reviewee': 'Whom to assess',
+  'assignments.role': 'Your role',
+  'assignments.status': 'Status',
+  'assignments.submitted': 'Submitted',
+  'assignments.pending': 'Not submitted',
+  'assignments.fill': 'Fill in',
+  'assignments.view': 'View',
+  'assignments.emptyTitle': 'Nothing to fill in',
+  'assignments.emptyText':
+    'There is no Active Cycle right now. Questionnaires appear here when Admin starts a Cycle.',
+
+  'questionnaire.about': 'Assessment of',
+  'questionnaire.openQuestions': 'Open questions',
+  'questionnaire.scaleLow': '1 — not at all',
+  'questionnaire.scaleHigh': '5 — completely',
+  'questionnaire.textPlaceholder': 'Your answer',
+  'questionnaire.selfHint':
+    'This is your self-assessment. Answer honestly — it is compared with how others see you.',
+  'questionnaire.readOnly':
+    'This questionnaire has been submitted. Answers can no longer be changed.',
+  'questionnaire.remaining': '{count} questions left',
+  'questionnaire.ready': 'All questions answered',
+  'questionnaire.submit': 'Submit',
+  'questionnaire.confirmTitle': 'Submit questionnaire?',
+  'questionnaire.confirmText': 'After submitting you will not be able to change your answers.',
+  'questionnaire.sent': 'Questionnaire submitted. Thank you!',
+
   'user.logout': 'Sign out',
 
   'login.title': 'Sign in',

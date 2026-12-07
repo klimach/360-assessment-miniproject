@@ -26,6 +26,46 @@ export const uk: Record<TranslationKey, string> = {
   'nav.home': 'Головна',
   'nav.menu': 'Меню',
 
+  'nav.assignments': 'My Assignments',
+  'nav.assignmentsDesc': 'Анкети, які потрібно заповнити',
+
+  'relation.Self': 'Self',
+  'relation.Manager': 'Manager',
+  'relation.Peer': 'Peer',
+  'relation.Subordinate': 'Subordinate',
+  'relation.you.Self': 'Самооцінка',
+  'relation.you.Manager': 'Ви — Manager',
+  'relation.you.Peer': 'Ви — Peer',
+  'relation.you.Subordinate': 'Ви — Subordinate',
+
+  'assignments.cycle': 'Cycle: {name}',
+  'assignments.progress': 'анкет надіслано',
+  'assignments.reviewee': 'Кого оцінити',
+  'assignments.role': 'Ваша роль',
+  'assignments.status': 'Статус',
+  'assignments.submitted': 'Надіслано',
+  'assignments.pending': 'Не надіслано',
+  'assignments.fill': 'Заповнити',
+  'assignments.view': 'Переглянути',
+  'assignments.emptyTitle': 'Немає анкет для заповнення',
+  'assignments.emptyText':
+    'Зараз немає Active Cycle. Анкети з’являться тут, коли Admin запустить Cycle.',
+
+  'questionnaire.about': 'Оцінювання',
+  'questionnaire.openQuestions': 'Відкриті питання',
+  'questionnaire.scaleLow': '1 — зовсім ні',
+  'questionnaire.scaleHigh': '5 — повністю',
+  'questionnaire.textPlaceholder': 'Ваша відповідь',
+  'questionnaire.selfHint':
+    'Це ваша самооцінка. Відповідайте чесно — її порівняють з тим, як вас бачать інші.',
+  'questionnaire.readOnly': 'Анкету надіслано. Змінити відповіді вже не можна.',
+  'questionnaire.remaining': 'Залишилось питань: {count}',
+  'questionnaire.ready': 'Відповіді на всі питання є',
+  'questionnaire.submit': 'Надіслати',
+  'questionnaire.confirmTitle': 'Надіслати анкету?',
+  'questionnaire.confirmText': 'Після надсилання змінити відповіді не можна.',
+  'questionnaire.sent': 'Анкету надіслано. Дякуємо!',
+
   'user.logout': 'Вийти',
 
   'login.title': 'Вхід',

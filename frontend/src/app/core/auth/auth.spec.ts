@@ -76,7 +76,9 @@ describe('Auth', () => {
 
   it('logs out and redirects to login on 401', () => {
     auth.session.set(session());
-    TestBed.inject(HttpClient).get('/api/my/assignments').subscribe({ error: () => {} });
+    TestBed.inject(HttpClient)
+      .get('/api/my/assignments')
+      .subscribe({ error: () => {} });
 
     http.expectOne('/api/my/assignments').flush(null, { status: 401, statusText: 'Unauthorized' });
 

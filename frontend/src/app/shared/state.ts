@@ -8,7 +8,9 @@ import { TranslatePipe } from '../core/i18n/i18n';
   selector: 'app-empty-state',
   imports: [MatIconModule],
   template: `
-    <div class="icon"><mat-icon>{{ icon() }}</mat-icon></div>
+    <div class="icon">
+      <mat-icon>{{ icon() }}</mat-icon>
+    </div>
     <h2>{{ title() }}</h2>
     @if (message()) {
       <p>{{ message() }}</p>

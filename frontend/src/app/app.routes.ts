@@ -21,6 +21,18 @@ export const routes: Routes = [
         title: 'nav.home',
         loadComponent: () => import('./pages/home/home').then((m) => m.Home),
       },
+      {
+        path: 'assignments',
+        title: 'nav.assignments',
+        loadComponent: () =>
+          import('./pages/assignments/my-assignments').then((m) => m.MyAssignments),
+      },
+      {
+        path: 'assignments/:id',
+        title: 'nav.assignments',
+        loadComponent: () =>
+          import('./pages/assignments/questionnaire').then((m) => m.Questionnaire),
+      },
     ],
   },
   { path: '**', redirectTo: '' },
