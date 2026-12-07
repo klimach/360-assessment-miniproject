@@ -1,0 +1,84 @@
+@use '@angular/material' as mat;
+@use './styles/theme-colors' as theme;
+
+html {
+  height: 100%;
+  color-scheme: light dark;
+  @include mat.theme(
+    (
+      color: (
+        primary: theme.$primary-palette,
+        tertiary: theme.$tertiary-palette,
+      ),
+      typography: (
+        plain-family: 'Inter, Roboto, sans-serif',
+        brand-family: 'Inter, Roboto, sans-serif',
+      ),
+      density: 0,
+    )
+  );
+
+  --app-background: light-dark(#f6f5fa, var(--mat-sys-surface));
+  --app-card: light-dark(#ffffff, var(--mat-sys-surface-container));
+  --app-radius: 16px;
+  --app-ring: light-dark(transparent, var(--mat-sys-outline-variant));
+  --app-ring-hover: light-dark(transparent, var(--mat-sys-outline));
+  --app-shadow-color: light-dark(rgb(30 20 60 / 7%), transparent);
+  --app-shadow: 0 0 0 1px var(--app-ring), 0 1px 2px var(--app-shadow-color),
+    0 4px 16px var(--app-shadow-color);
+  --app-shadow-hover: 0 0 0 1px var(--app-ring-hover), 0 2px 4px var(--app-shadow-color),
+    0 10px 28px var(--app-shadow-color);
+
+  @include mat.card-overrides(
+    (
+      elevated-container-color: var(--app-card),
+      elevated-container-shape: var(--app-radius),
+      outlined-container-shape: var(--app-radius),
+    )
+  );
+  @include mat.button-overrides(
+    (
+      filled-container-shape: 12px,
+      outlined-container-shape: 12px,
+      protected-container-shape: 12px,
+      text-container-shape: 12px,
+    )
+  );
+}
+
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--app-background);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+  -webkit-font-smoothing: antialiased;
+}
+
+mat-card.mat-mdc-card:not(.mat-mdc-card-outlined) {
+  box-shadow: var(--app-shadow);
+}
+
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px 48px;
+
+  @media (max-width: 599px) {
+    padding: 20px 16px 40px;
+  }
+}
+
+.snack-error {
+  --mat-snack-bar-container-color: var(--mat-sys-error-container);
+  --mat-snack-bar-supporting-text-color: var(--mat-sys-on-error-container);
+  --mat-snack-bar-button-color: var(--mat-sys-on-error-container);
+}
+
+.mat-icon {
+  font-family: 'Material Symbols Outlined' !important;
+}
+
+mat-chip-set .mdc-evolution-chip-set__chips {
+  justify-content: center;
+}

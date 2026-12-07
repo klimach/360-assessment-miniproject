@@ -1,0 +1,103 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.container {
+  height: 100%;
+  background: var(--app-background);
+}
+
+.sidenav {
+  width: 264px;
+  padding: 12px;
+  border-right: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface-container-lowest);
+  border-radius: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 20px;
+  color: var(--mat-sys-on-surface);
+  text-decoration: none;
+  font: var(--mat-sys-title-medium);
+  font-weight: 600;
+}
+
+.section-label {
+  padding: 16px 16px 4px;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-small);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+mat-nav-list a {
+  border-radius: 999px;
+  margin-bottom: 2px;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+}
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  gap: 4px;
+  background: color-mix(in srgb, var(--app-background) 85%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.toolbar-logo {
+  margin-left: 4px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.user {
+  margin-left: 4px;
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+  font: var(--mat-sys-label-large);
+  font-weight: 600;
+}
+
+.user-name {
+  font: var(--mat-sys-label-large);
+}
+
+.user-card {
+  padding: 12px 16px;
+  min-width: 200px;
+}
+
+.user-card-name {
+  font: var(--mat-sys-title-small);
+}
+
+.user-card-role {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
+.main {
+  flex: 1;
+}

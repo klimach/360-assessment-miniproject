@@ -9,7 +9,7 @@
 
 ## Стек
 
-ASP.NET Core 10 · EF Core · PostgreSQL 16 · JWT · xUnit + Testcontainers · Docker · GitHub Actions · AWS (ECR, EC2, RDS)
+ASP.NET Core 10 · EF Core · PostgreSQL 16 · JWT · xUnit + Testcontainers · Angular 22 + Angular Material · nginx · Docker · GitHub Actions · AWS (ECR, EC2, RDS)
 
 ```
 backend/
@@ -17,7 +17,7 @@ backend/
   src/Assessment.Api           контролери, сервіси, EF Core, міграції
   tests/Assessment.UnitTests
   tests/Assessment.IntegrationTests
-frontend/                      TODO
+frontend/                      Angular SPA; nginx віддає статику і проксіює /api на Backend
 deploy/                        docker-compose і .env для EC2
 ```
 
@@ -30,8 +30,18 @@ cp .env.example .env    # замінити placeholder-значення
 docker compose up --build
 ```
 
+- Frontend: http://localhost:3000
 - API: http://localhost:8080
 - Swagger: http://localhost:8080/swagger
+
+Frontend у режимі розробки (потрібен Node 24, Backend запущений у Docker):
+
+```bash
+cd frontend
+npm ci
+npm start               # http://localhost:4200, /api проксіюється на :8080
+npm test -- --watch=false
+```
 
 Міграції та демо-дані застосовуються автоматично під час старту.
 
@@ -60,16 +70,17 @@ dotnet test Assessment.slnx
 
 ## CI/CD
 
-- **CI** — build і тести на кожен PR у `dev`, `main`, `feature/**`.
+- **CI** — build і тести Backend і Frontend на кожен PR у `dev`, `main`, `feature/**`.
 - **PR Validation** — формат назви `Type #N: опис`, `Closes #N`, лейбли.
-- **Deploy** — кожен push у `dev`: Docker image → ECR → EC2, далі перевірка `/health`.
+- **Deploy** — кожен push у `dev`: Docker images Backend і Frontend → ECR → EC2, далі перевірка `/health` і головної сторінки.
 
 ## AWS (`eu-central-1`)
 
 | Ресурс | Назва | Призначення |
 |---|---|---|
 | ECR | `assessment-backend` | Docker images Backend |
-| EC2 | `smp360-backend` | `t3.micro`, Docker Compose, Elastic IP |
+| ECR | `assessment-frontend` | Docker images Frontend (nginx) |
+| EC2 | `smp360-backend` | `t3.micro`, Docker Compose (nginx на порту 80 → Backend), Elastic IP |
 | RDS | `smp360-db` | PostgreSQL 16, без публічного доступу |
 | IAM user | `smp360-gh-deployer` | Ключі для GitHub Actions |
 

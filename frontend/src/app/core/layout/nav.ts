@@ -1,0 +1,11 @@
+import { TranslationKey } from '../i18n/en';
+
+export interface NavItem {
+  path: string;
+  icon: string;
+  label: TranslationKey;
+  description?: TranslationKey;
+  admin?: boolean;
+}
+
+export const NAV_ITEMS: NavItem[] = [{ path: '/', icon: 'home', label: 'nav.home' }];
