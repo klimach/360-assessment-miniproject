@@ -70,3 +70,38 @@ export interface MyReportItem {
   cycleId: number;
   cycleName: string;
 }
+
+export interface Employee {
+  id: number;
+  fullName: string;
+  email: string;
+  managerId: number | null;
+  managerName: string | null;
+  isAdmin: boolean;
+}
+
+export interface Competency {
+  id: number;
+  name: string;
+}
+
+export interface TemplateListItem {
+  id: number;
+  name: string;
+  questionCount: number;
+}
+
+export interface TemplateQuestion {
+  id: number;
+  order: number;
+  type: QuestionType;
+  competencyId: number | null;
+  competencyName: string | null;
+  text: string;
+}
+
+export interface TemplateDetails {
+  id: number;
+  name: string;
+  questions: TemplateQuestion[];
+}

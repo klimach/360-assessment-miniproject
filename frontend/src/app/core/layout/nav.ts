@@ -17,4 +17,25 @@ export const NAV_ITEMS: NavItem[] = [
     description: 'nav.assignmentsDesc',
   },
   { path: '/reports', icon: 'insights', label: 'nav.reports', description: 'nav.reportsDesc' },
+  {
+    path: '/admin/employees',
+    icon: 'group',
+    label: 'nav.employees',
+    description: 'nav.employeesDesc',
+    admin: true,
+  },
+  {
+    path: '/admin/competencies',
+    icon: 'workspace_premium',
+    label: 'nav.competencies',
+    description: 'nav.competenciesDesc',
+    admin: true,
+  },
+  {
+    path: '/admin/templates',
+    icon: 'quiz',
+    label: 'nav.templates',
+    description: 'nav.templatesDesc',
+    admin: true,
+  },
 ];

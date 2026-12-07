@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './core/auth/guards';
+import { adminGuard, authGuard, guestGuard } from './core/auth/guards';
 import { Shell } from './core/layout/shell';
 
 export const routes: Routes = [
@@ -42,6 +42,34 @@ export const routes: Routes = [
         path: 'reports/:cycleId',
         title: 'nav.reports',
         loadComponent: () => import('./pages/reports/my-report').then((m) => m.MyReport),
+      },
+      {
+        path: 'admin',
+        canActivate: [adminGuard],
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'employees' },
+          {
+            path: 'employees',
+            title: 'nav.employees',
+            loadComponent: () => import('./pages/admin/employees').then((m) => m.Employees),
+          },
+          {
+            path: 'competencies',
+            title: 'nav.competencies',
+            loadComponent: () => import('./pages/admin/competencies').then((m) => m.Competencies),
+          },
+          {
+            path: 'templates',
+            title: 'nav.templates',
+            loadComponent: () => import('./pages/admin/templates').then((m) => m.Templates),
+          },
+          {
+            path: 'templates/:id',
+            title: 'nav.templates',
+            loadComponent: () =>
+              import('./pages/admin/template-details').then((m) => m.TemplateDetails),
+          },
+        ],
       },
     ],
   },
