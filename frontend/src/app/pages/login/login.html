@@ -1,0 +1,85 @@
+<div class="top">
+  <app-preferences />
+</div>
+
+<div class="center">
+  <div class="brand">
+    <app-logo [size]="48" />
+    <div>
+      <div class="brand-name">{{ 'app.name' | t }}</div>
+      <div class="brand-tagline">{{ 'app.tagline' | t }}</div>
+    </div>
+  </div>
+
+  <mat-card class="card">
+    @if (submitting()) {
+      <mat-progress-bar mode="indeterminate" class="progress" />
+    }
+    <mat-card-content>
+      <h1>{{ 'login.title' | t }}</h1>
+      <p class="subtitle">{{ 'login.subtitle' | t }}</p>
+
+      @if (expired() && !error()) {
+        <div class="banner info" role="status">
+          <mat-icon>schedule</mat-icon>
+          <span>{{ 'session.expired' | t }}</span>
+        </div>
+      }
+      @if (error(); as message) {
+        <div class="banner error" role="alert">
+          <mat-icon>error</mat-icon>
+          <span>{{ message }}</span>
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'login.email' | t }}</mat-label>
+          <input matInput type="email" formControlName="email" autocomplete="username" />
+          <mat-icon matPrefix>mail</mat-icon>
+          @if (form.controls.email.hasError('required')) {
+            <mat-error>{{ 'login.emailRequired' | t }}</mat-error>
+          } @else if (form.controls.email.hasError('email')) {
+            <mat-error>{{ 'login.emailInvalid' | t }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'login.password' | t }}</mat-label>
+          <input
+            matInput
+            [type]="hidePassword() ? 'password' : 'text'"
+            formControlName="password"
+            autocomplete="current-password"
+          />
+          <mat-icon matPrefix>lock</mat-icon>
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="hidePassword.set(!hidePassword())"
+            [attr.aria-label]="(hidePassword() ? 'login.showPassword' : 'login.hidePassword') | t"
+          >
+            <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+          </button>
+          @if (form.controls.password.hasError('required')) {
+            <mat-error>{{ 'login.passwordRequired' | t }}</mat-error>
+          }
+        </mat-form-field>
+
+        <button mat-flat-button class="submit" type="submit" [disabled]="submitting()">
+          {{ 'login.submit' | t }}
+        </button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <div class="demo">
+    <div class="demo-label">{{ 'login.demo' | t }}</div>
+    <div class="demo-list">
+      @for (email of demoUsers; track email) {
+        <button type="button" class="demo-chip" (click)="useDemo(email)">{{ email }}</button>
+      }
+    </div>
+  </div>
+</div>

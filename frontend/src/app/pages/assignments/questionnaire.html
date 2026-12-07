@@ -1,0 +1,122 @@
+<div class="page narrow">
+  <a mat-button routerLink="/assignments" class="back">
+    <mat-icon>arrow_back</mat-icon>
+    {{ 'nav.assignments' | t }}
+  </a>
+
+  @if (questionnaire.isLoading() && !questionnaire.hasValue()) {
+    <app-loading />
+  } @else if (loadError(); as message) {
+    <app-load-error [message]="message" (retry)="questionnaire.reload()" />
+  } @else if (questionnaire.value(); as q) {
+    <header class="sticky">
+      <div class="head">
+        <div>
+          <div class="eyebrow">{{ 'questionnaire.about' | t }}</div>
+          <h1>{{ q.revieweeName }}</h1>
+        </div>
+        <app-relation-chip [relation]="q.relation" [you]="true" />
+      </div>
+      @if (!readOnly()) {
+        <div class="progress">
+          <mat-progress-bar mode="determinate" [value]="(answeredCount() / total()) * 100" />
+          <span>{{ answeredCount() }} / {{ total() }}</span>
+        </div>
+      }
+    </header>
+
+    @if (readOnly()) {
+      <div class="banner success" role="status">
+        <mat-icon>task_alt</mat-icon>
+        <span>{{ 'questionnaire.readOnly' | t }}</span>
+      </div>
+    } @else if (q.relation === 'Self') {
+      <div class="banner info">
+        <mat-icon>info</mat-icon>
+        <span>{{ 'questionnaire.selfHint' | t }}</span>
+      </div>
+    }
+
+    @for (section of sections(); track $index) {
+      <section class="card section" [class.read-only]="readOnly()">
+        <h2>
+          <mat-icon>{{ section.competency ? 'workspace_premium' : 'edit_note' }}</mat-icon>
+          {{ section.competency ?? ('questionnaire.openQuestions' | t) }}
+        </h2>
+
+        @for (question of section.questions; track question.id) {
+          <div
+            class="question"
+            [class.answered]="answered(question)"
+            [class.invalid]="questionError(question)"
+          >
+            <div class="question-text">
+              <span class="number">{{ questionNumber(question) }}</span>
+              <span>{{ question.text }}</span>
+            </div>
+
+            @if (!readOnly() && question.type === 'Rating') {
+              <div class="rating">
+                <mat-button-toggle-group
+                  hideSingleSelectionIndicator
+                  [value]="value(question)"
+                  (change)="setValue(question, $event.value)"
+                  [disabled]="submitting()"
+                  [attr.aria-label]="question.text"
+                >
+                  @for (r of ratings; track r) {
+                    <mat-button-toggle [value]="r">{{ r }}</mat-button-toggle>
+                  }
+                </mat-button-toggle-group>
+                <div class="scale">
+                  <span>{{ 'questionnaire.scaleLow' | t }}</span>
+                  <span>{{ 'questionnaire.scaleHigh' | t }}</span>
+                </div>
+              </div>
+            } @else if (!readOnly()) {
+              <mat-form-field appearance="outline" class="text-answer">
+                <textarea
+                  matInput
+                  rows="4"
+                  [attr.maxlength]="maxLength"
+                  [value]="text(question)"
+                  (input)="setValue(question, $any($event.target).value)"
+                  [disabled]="submitting()"
+                  [placeholder]="'questionnaire.textPlaceholder' | t"
+                ></textarea>
+                <mat-hint align="end">{{ text(question).length }} / {{ maxLength }}</mat-hint>
+              </mat-form-field>
+            }
+
+            @if (questionError(question); as error) {
+              <div class="field-error"><mat-icon>error</mat-icon>{{ error }}</div>
+            }
+          </div>
+        }
+      </section>
+    }
+
+    @if (!readOnly()) {
+      @for (message of generalErrors(); track message) {
+        <div class="banner error" role="alert">
+          <mat-icon>error</mat-icon>
+          <span>{{ message }}</span>
+        </div>
+      }
+
+      <div class="footer">
+        <span class="footer-hint">
+          @if (complete()) {
+            {{ 'questionnaire.ready' | t }}
+          } @else {
+            {{ 'questionnaire.remaining' | t: { count: total() - answeredCount() } }}
+          }
+        </span>
+        <button mat-flat-button (click)="submit()" [disabled]="!complete() || submitting()">
+          <mat-icon>send</mat-icon>
+          {{ 'questionnaire.submit' | t }}
+        </button>
+      </div>
+    }
+  }
+</div>

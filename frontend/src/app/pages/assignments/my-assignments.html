@@ -1,0 +1,88 @@
+<div class="page">
+  <app-page-header
+    [title]="'nav.assignments' | t"
+    [subtitle]="
+      cycleName()
+        ? i18n.t('assignments.cycle', { name: cycleName()! })
+        : i18n.t('assignments.subtitle')
+    "
+  />
+
+  @if (assignments.isLoading() && !assignments.hasValue()) {
+    <app-loading />
+  } @else if (errorMessage(); as message) {
+    <app-load-error [message]="message" (retry)="assignments.reload()" />
+  } @else if (!sorted().length) {
+    <div class="card">
+      <app-empty-state
+        icon="event_available"
+        [title]="'assignments.emptyTitle' | t"
+        [message]="'assignments.emptyText' | t"
+      />
+    </div>
+  } @else {
+    <div class="summary card">
+      <div class="summary-text">
+        <div class="summary-value">
+          {{ submitted() }} <span>/ {{ sorted().length }}</span>
+        </div>
+        <div class="summary-label">{{ 'assignments.progress' | t }}</div>
+      </div>
+      <div class="summary-bar">
+        <mat-progress-bar mode="determinate" [value]="percent()" />
+        <span>{{ percent() }}%</span>
+      </div>
+    </div>
+
+    <div class="card table-card">
+      <table mat-table [dataSource]="sorted()">
+        <ng-container matColumnDef="reviewee">
+          <th mat-header-cell *matHeaderCellDef>{{ 'assignments.reviewee' | t }}</th>
+          <td mat-cell *matCellDef="let row">
+            <div class="person">
+              <span class="avatar">{{ initial(row.revieweeName) }}</span>
+              <span>{{ row.revieweeName }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="relation">
+          <th mat-header-cell *matHeaderCellDef>{{ 'assignments.role' | t }}</th>
+          <td mat-cell *matCellDef="let row">
+            <app-relation-chip [relation]="row.relation" [you]="true" />
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>{{ 'assignments.status' | t }}</th>
+          <td mat-cell *matCellDef="let row">
+            @if (row.isSubmitted) {
+              <app-status-badge tone="success" icon="check_circle">
+                {{ 'assignments.submitted' | t }}
+              </app-status-badge>
+            } @else {
+              <app-status-badge tone="warning">{{ 'assignments.pending' | t }}</app-status-badge>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="action">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let row" class="action">
+            @if (row.isSubmitted) {
+              <a mat-button [routerLink]="[row.id]">{{ 'assignments.view' | t }}</a>
+            } @else {
+              <a mat-flat-button [routerLink]="[row.id]">
+                {{ 'assignments.fill' | t }}
+                <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+              </a>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns" [class.done]="row.isSubmitted"></tr>
+      </table>
+    </div>
+  }
+</div>

@@ -2,14 +2,14 @@
 
 Застосунок для оцінювання співробітників за методом 360°: Admin запускає Cycle, співробітники заповнюють анкети одне на одного, після закриття Cycle кожен бачить свій Report.
 
-> **Статус:** Backend готовий, працює через Swagger. Frontend (Angular) — TODO, див. [Feature #25](https://github.com/klimach/360-assessment-miniproject/issues/25).
+> **Статус:** Backend і Frontend (Angular, [Feature #25](https://github.com/klimach/360-assessment-miniproject/issues/25)) готові: увесь сценарій від запуску Cycle до Report проходить у браузері.
 
 - Застосунок в AWS: http://63.179.79.253 · [Swagger](http://63.179.79.253/swagger) · [Health](http://63.179.79.253/health)
 - Задачі: [GitHub Project](https://github.com/users/klimach/projects/2) · [Issues](https://github.com/klimach/360-assessment-miniproject/issues)
 
 ## Стек
 
-ASP.NET Core 10 · EF Core · PostgreSQL 16 · JWT · xUnit + Testcontainers · Docker · GitHub Actions · AWS (ECR, EC2, RDS)
+ASP.NET Core 10 · EF Core · PostgreSQL 16 · JWT · xUnit + Testcontainers · Angular 22 + Angular Material · nginx · Docker · GitHub Actions · AWS (ECR, EC2, RDS)
 
 ```
 backend/
@@ -17,7 +17,7 @@ backend/
   src/Assessment.Api           контролери, сервіси, EF Core, міграції
   tests/Assessment.UnitTests
   tests/Assessment.IntegrationTests
-frontend/                      TODO
+frontend/                      Angular SPA; nginx віддає статику і проксіює /api на Backend
 deploy/                        docker-compose і .env для EC2
 ```
 
@@ -30,8 +30,18 @@ cp .env.example .env    # замінити placeholder-значення
 docker compose up --build
 ```
 
+- Frontend: http://localhost:3000
 - API: http://localhost:8080
 - Swagger: http://localhost:8080/swagger
+
+Frontend у режимі розробки (потрібен Node 24, Backend запущений у Docker):
+
+```bash
+cd frontend
+npm ci
+npm start               # http://localhost:4200, /api проксіюється на :8080
+npm test -- --watch=false
+```
 
 Міграції та демо-дані застосовуються автоматично під час старту.
 
@@ -60,16 +70,17 @@ dotnet test Assessment.slnx
 
 ## CI/CD
 
-- **CI** — build і тести на кожен PR у `dev`, `main`, `feature/**`.
+- **CI** — build і тести Backend і Frontend на кожен PR у `dev`, `main`, `feature/**`.
 - **PR Validation** — формат назви `Type #N: опис`, `Closes #N`, лейбли.
-- **Deploy** — кожен push у `dev`: Docker image → ECR → EC2, далі перевірка `/health`.
+- **Deploy** — кожен push у `dev`: Docker images Backend і Frontend → ECR → EC2, далі перевірка `/health` і головної сторінки.
 
 ## AWS (`eu-central-1`)
 
 | Ресурс | Назва | Призначення |
 |---|---|---|
 | ECR | `assessment-backend` | Docker images Backend |
-| EC2 | `smp360-backend` | `t3.micro`, Docker Compose, Elastic IP |
+| ECR | `assessment-frontend` | Docker images Frontend (nginx) |
+| EC2 | `smp360-backend` | `t3.micro`, Docker Compose (nginx на порту 80 → Backend), Elastic IP |
 | RDS | `smp360-db` | PostgreSQL 16, без публічного доступу |
 | IAM user | `smp360-gh-deployer` | Ключі для GitHub Actions |
 

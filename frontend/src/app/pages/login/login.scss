@@ -1,0 +1,117 @@
+:host {
+  display: block;
+  min-height: 100%;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, var(--mat-sys-primary-container), transparent 60%),
+    radial-gradient(900px 500px at 110% 110%, var(--mat-sys-tertiary-container), transparent 55%),
+    var(--app-background);
+}
+
+.top {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 16px;
+}
+
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px 48px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.brand-name {
+  font: var(--mat-sys-title-large);
+  font-weight: 600;
+}
+
+.brand-tagline {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-medium);
+}
+
+.card {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  overflow: hidden;
+  padding: 16px 8px 8px;
+}
+
+.progress {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+h1 {
+  margin: 0;
+  font: var(--mat-sys-headline-small);
+}
+
+.subtitle {
+  margin: 4px 0 20px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.submit {
+  height: 48px;
+  margin-top: 8px;
+}
+
+.demo {
+  width: 100%;
+  max-width: 420px;
+  margin-top: 24px;
+  text-align: center;
+}
+
+.demo-label {
+  margin-bottom: 8px;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.demo-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.demo-chip {
+  padding: 6px 12px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px;
+  background: var(--app-card);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-label-large);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+
+  &:hover {
+    border-color: var(--mat-sys-primary);
+    background: var(--mat-sys-surface-container);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: 2px;
+  }
+}

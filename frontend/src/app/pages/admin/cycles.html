@@ -1,0 +1,141 @@
+<div class="page">
+  <app-page-header [title]="'nav.cycles' | t" [subtitle]="'cycles.subtitle' | t" />
+
+  <div class="card form-card">
+    <div class="form-card-head">
+      <h2>{{ 'cycles.new' | t }}</h2>
+      <p>{{ 'cycles.draftHint' | t }}</p>
+    </div>
+    <form class="form-row" [formGroup]="form" #formDir="ngForm" (ngSubmit)="create(formDir)">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'cycles.name' | t }}</mat-label>
+        <input matInput formControlName="name" maxlength="200" />
+        @if (form.controls.name.hasError('required')) {
+          <mat-error>{{ 'form.required' | t }}</mat-error>
+        } @else if (server(form.controls.name); as message) {
+          <mat-error>{{ message }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'cycles.template' | t }}</mat-label>
+        <mat-select formControlName="templateId">
+          @for (t of templates.value(); track t.id) {
+            <mat-option [value]="t.id">
+              {{ t.name }} · {{ 'templates.questionCount' | t: { count: t.questionCount } }}
+            </mat-option>
+          }
+        </mat-select>
+        @if (!templates.value().length && !templates.isLoading()) {
+          <mat-hint>
+            <a routerLink="/admin/templates">{{ 'cycles.noTemplates' | t }}</a>
+          </mat-hint>
+        }
+        @if (form.controls.templateId.hasError('required')) {
+          <mat-error>{{ 'form.required' | t }}</mat-error>
+        } @else if (server(form.controls.templateId); as message) {
+          <mat-error>{{ message }}</mat-error>
+        }
+      </mat-form-field>
+      <button mat-flat-button type="submit" [disabled]="saving()">
+        <mat-icon>add</mat-icon>
+        {{ 'common.create' | t }}
+      </button>
+    </form>
+    @for (message of errors(); track message) {
+      <div class="banner error" role="alert">
+        <mat-icon>error</mat-icon><span>{{ message }}</span>
+      </div>
+    }
+  </div>
+
+  <div class="card list-card">
+    @if (cycles.isLoading() && !cycles.hasValue()) {
+      <app-loading />
+    } @else if (errorMessage(); as message) {
+      <app-load-error [message]="message" (retry)="cycles.reload()" />
+    } @else if (!sorted().length) {
+      <app-empty-state
+        icon="autorenew"
+        [title]="'cycles.emptyTitle' | t"
+        [message]="'cycles.emptyText' | t"
+      />
+    } @else {
+      <div class="table-scroll">
+        <table mat-table [dataSource]="sorted()">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>{{ 'cycles.name' | t }}</th>
+            <td mat-cell *matCellDef="let c">
+              <a class="name-link" [routerLink]="[c.id]">{{ c.name }}</a>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="template">
+            <th mat-header-cell *matHeaderCellDef>{{ 'cycles.template' | t }}</th>
+            <td mat-cell *matCellDef="let c">{{ c.templateName }}</td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>{{ 'assignments.status' | t }}</th>
+            <td mat-cell *matCellDef="let c"><app-cycle-status [status]="c.status" /></td>
+          </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let c" class="row-actions">
+              @if (c.status === 'Draft') {
+                <button
+                  mat-stroked-button
+                  class="wide"
+                  (click)="start(c)"
+                  [disabled]="busyId() === c.id"
+                >
+                  <mat-icon>play_arrow</mat-icon>
+                  {{ 'cycles.start' | t }}
+                </button>
+                <button
+                  mat-icon-button
+                  class="compact"
+                  (click)="start(c)"
+                  [disabled]="busyId() === c.id"
+                  [attr.aria-label]="'cycles.start' | t"
+                >
+                  <mat-icon>play_arrow</mat-icon>
+                </button>
+              } @else if (c.status === 'Active') {
+                <button
+                  mat-stroked-button
+                  class="wide"
+                  (click)="close(c)"
+                  [disabled]="busyId() === c.id"
+                >
+                  <mat-icon>stop</mat-icon>
+                  {{ 'cycles.close' | t }}
+                </button>
+                <button
+                  mat-icon-button
+                  class="compact"
+                  (click)="close(c)"
+                  [disabled]="busyId() === c.id"
+                  [attr.aria-label]="'cycles.close' | t"
+                >
+                  <mat-icon>stop</mat-icon>
+                </button>
+              }
+              <a mat-button class="wide" [routerLink]="[c.id]">
+                {{ 'cycles.open' | t }}
+                <mat-icon iconPositionEnd>chevron_right</mat-icon>
+              </a>
+              <a
+                mat-icon-button
+                class="compact"
+                [routerLink]="[c.id]"
+                [attr.aria-label]="'cycles.open' | t"
+              >
+                <mat-icon>chevron_right</mat-icon>
+              </a>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="columns"></tr>
+          <tr mat-row *matRowDef="let row; columns: columns"></tr>
+        </table>
+      </div>
+    }
+  </div>
+</div>
