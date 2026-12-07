@@ -4,10 +4,10 @@
 
 .grid {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   gap: 16px;
 
-  @media (max-width: 959px) {
+  @media (max-width: 1099px) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -45,7 +45,7 @@ table {
 
 th,
 td {
-  padding: 12px 8px;
+  padding: 12px 6px;
   text-align: left;
   border-bottom: 1px solid var(--mat-sys-outline-variant);
   vertical-align: middle;
@@ -67,7 +67,7 @@ tbody tr:last-child > * {
 }
 
 .num {
-  min-width: 84px;
+  min-width: 64px;
 }
 
 .overall {

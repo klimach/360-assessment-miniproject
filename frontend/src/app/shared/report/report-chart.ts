@@ -50,7 +50,7 @@ Chart.register(
       height: 260px;
     }
     .frame.radar {
-      height: 340px;
+      height: 360px;
     }
   `,
 })
@@ -126,15 +126,21 @@ export class ReportChart {
           data: { labels, datasets },
           options: {
             maintainAspectRatio: false,
+            layout: { padding: 16 },
             plugins: { legend },
             scales: {
               r: {
-                min: 0,
+                min: 1,
                 max: 5,
-                ticks: { stepSize: 1, color: colors.text, backdropColor: 'transparent' },
+                ticks: {
+                  stepSize: 1,
+                  color: colors.text,
+                  backdropColor: 'transparent',
+                  font: { ...font, size: 10 },
+                },
                 grid: { color: colors.grid },
                 angleLines: { color: colors.grid },
-                pointLabels: { color: colors.text, font: { ...font, size: 13 } },
+                pointLabels: { color: colors.text, font: { ...font, size: 12 } },
               },
             },
           },
