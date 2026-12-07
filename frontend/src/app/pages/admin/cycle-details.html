@@ -1,0 +1,128 @@
+<div class="page">
+  <a mat-button routerLink="/admin/cycles" class="back">
+    <mat-icon>arrow_back</mat-icon>
+    {{ 'nav.cycles' | t }}
+  </a>
+
+  @if ((cycle.isLoading() && !cycle.hasValue()) || (matrix.isLoading() && !matrix.hasValue())) {
+    <app-loading />
+  } @else if (errorMessage(); as message) {
+    <app-load-error [message]="message" (retry)="reload()" />
+  } @else if (cycle.value(); as c) {
+    <app-page-header
+      [title]="c.name"
+      [subtitle]="'cycles.templateLabel' | t: { name: c.templateName }"
+    >
+      <app-cycle-status headerBefore [status]="c.status" />
+      @if (c.status === 'Draft') {
+        <button mat-flat-button (click)="start(c)" [disabled]="busy()">
+          <mat-icon>play_arrow</mat-icon>
+          {{ 'cycles.start' | t }}
+        </button>
+      } @else if (c.status === 'Active') {
+        <button mat-flat-button class="danger" (click)="close(c)" [disabled]="busy()">
+          <mat-icon>stop</mat-icon>
+          {{ 'cycles.close' | t }}
+        </button>
+      }
+    </app-page-header>
+
+    @if (c.status === 'Draft') {
+      <div class="card">
+        <app-empty-state
+          icon="rocket_launch"
+          [title]="'cycles.draftTitle' | t"
+          [message]="'cycles.draftText' | t"
+        />
+      </div>
+    } @else {
+      <div class="stats">
+        <div class="card stat">
+          <div class="stat-label">{{ 'cycles.progress' | t }}</div>
+          <div class="stat-value">{{ matrix.value()?.progressPercent ?? 0 }}%</div>
+          <mat-progress-bar mode="determinate" [value]="matrix.value()?.progressPercent ?? 0" />
+        </div>
+        <div class="card stat">
+          <div class="stat-label">{{ 'cycles.submitted' | t }}</div>
+          <div class="stat-value">
+            {{ submittedCount() }} <span>/ {{ assignments().length }}</span>
+          </div>
+        </div>
+        <div class="card stat">
+          <div class="stat-label">{{ 'cycles.participants' | t }}</div>
+          <div class="stat-value">{{ participants().length }}</div>
+        </div>
+      </div>
+
+      @if (c.status === 'Closed') {
+        <section class="card reports">
+          <h2>{{ 'cycles.reports' | t }}</h2>
+          <p class="muted">{{ 'cycles.reportsHint' | t }}</p>
+          <div class="participants">
+            @for (p of participants(); track p.name) {
+              @if (p.employeeId !== null) {
+                <a class="participant" [routerLink]="['reports', p.employeeId]">
+                  <span class="avatar">{{ p.name.charAt(0) }}</span>
+                  <span class="grow">
+                    <span class="participant-name">{{ p.name }}</span>
+                    <span class="muted">{{ p.submitted }} / {{ p.total }}</span>
+                  </span>
+                  <mat-icon>insights</mat-icon>
+                </a>
+              }
+            }
+          </div>
+        </section>
+      }
+
+      <section class="card matrix">
+        <div class="matrix-head">
+          <h2>{{ 'cycles.matrix' | t }}</h2>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter">
+            <mat-label>{{ 'cycles.filterReviewee' | t }}</mat-label>
+            <mat-select [value]="reviewee()" (valueChange)="reviewee.set($event)">
+              <mat-option [value]="null">{{ 'cycles.allReviewees' | t }}</mat-option>
+              @for (p of participants(); track p.name) {
+                <mat-option [value]="p.name"
+                  >{{ p.name }} · {{ p.submitted }}/{{ p.total }}</mat-option
+                >
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="table-scroll">
+          <table mat-table [dataSource]="filtered()">
+            <ng-container matColumnDef="reviewer">
+              <th mat-header-cell *matHeaderCellDef>{{ 'cycles.reviewer' | t }}</th>
+              <td mat-cell *matCellDef="let a">{{ a.reviewerName }}</td>
+            </ng-container>
+            <ng-container matColumnDef="reviewee">
+              <th mat-header-cell *matHeaderCellDef>{{ 'cycles.reviewee' | t }}</th>
+              <td mat-cell *matCellDef="let a" class="strong">{{ a.revieweeName }}</td>
+            </ng-container>
+            <ng-container matColumnDef="relation">
+              <th mat-header-cell *matHeaderCellDef>{{ 'cycles.relation' | t }}</th>
+              <td mat-cell *matCellDef="let a"><app-relation-chip [relation]="a.relation" /></td>
+            </ng-container>
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>{{ 'assignments.status' | t }}</th>
+              <td mat-cell *matCellDef="let a">
+                @if (a.isSubmitted) {
+                  <app-status-badge tone="success" icon="check_circle">
+                    {{ 'assignments.submitted' | t }}
+                  </app-status-badge>
+                } @else {
+                  <app-status-badge tone="warning">{{
+                    'assignments.pending' | t
+                  }}</app-status-badge>
+                }
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="columns"></tr>
+            <tr mat-row *matRowDef="let row; columns: columns"></tr>
+          </table>
+        </div>
+      </section>
+    }
+  }
+</div>

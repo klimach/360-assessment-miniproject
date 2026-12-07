@@ -1,0 +1,102 @@
+@if (!report().competencies.length) {
+  <div class="card">
+    <app-empty-state icon="query_stats" [title]="'report.noScores' | t" />
+  </div>
+} @else {
+  <div class="grid">
+    <section class="card chart-card">
+      <h2>{{ 'report.chartTitle' | t }}</h2>
+      <p class="hint">{{ 'report.chartHint' | t }}</p>
+      @if (hasScores()) {
+        <app-report-chart [report]="report()" />
+      } @else {
+        <app-empty-state icon="hourglass_empty" [title]="'report.noScores' | t" />
+      }
+    </section>
+
+    <section class="card table-card">
+      <h2>{{ 'report.tableTitle' | t }}</h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ 'report.competency' | t }}</th>
+              @for (group of groups(); track group) {
+                <th class="num">{{ groupKey(group) | t }}</th>
+              }
+              <th class="num overall">{{ 'report.overall' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (competency of report().competencies; track competency.name) {
+              <tr>
+                <th scope="row">{{ competency.name }}</th>
+                @for (group of groups(); track group) {
+                  @let cell = score(competency, group);
+                  <td class="num">
+                    @if (cell.status === 'InsufficientResponses') {
+                      <span
+                        class="insufficient"
+                        [matTooltip]="'report.insufficientHint' | t"
+                        tabindex="0"
+                      >
+                        <mat-icon>visibility_off</mat-icon>
+                        {{ 'report.insufficient' | t }}
+                      </span>
+                    } @else {
+                      <span class="value">{{ format(cell.average) }}</span>
+                      @if (cell.average !== null) {
+                        <span class="bar" [class.self]="group === 'self'">
+                          <span [style.width.%]="percent(cell.average)"></span>
+                        </span>
+                      }
+                    }
+                  </td>
+                }
+                <td class="num overall">
+                  <span class="value strong">{{ format(competency.overall) }}</span>
+                  @if (competency.overall !== null) {
+                    <span class="bar strong">
+                      <span [style.width.%]="percent(competency.overall)"></span>
+                    </span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="footnote">{{ 'report.overallHint' | t }}</p>
+    </section>
+  </div>
+}
+
+<section class="texts">
+  <h2>{{ 'report.feedback' | t }}</h2>
+  @if (report().textAnswers.length) {
+    @for (group of report().textAnswers; track group.question) {
+      <div class="card text-group">
+        <h3>{{ group.question }}</h3>
+        @for (answer of group.answers; track $index) {
+          <blockquote>{{ answer }}</blockquote>
+        } @empty {
+          <p class="muted">{{ 'report.noAnswers' | t }}</p>
+        }
+      </div>
+    }
+  } @else {
+    <p class="muted">{{ 'report.noFeedback' | t }}</p>
+  }
+</section>
+
+@if (report().selfTextAnswers.length) {
+  <section class="texts">
+    <h2>{{ selfAnswersTitle() | t }}</h2>
+    <div class="card text-group self">
+      @for (item of report().selfTextAnswers; track $index) {
+        <h3>{{ item.question }}</h3>
+        <blockquote>{{ item.answer }}</blockquote>
+      }
+    </div>
+  </section>
+}

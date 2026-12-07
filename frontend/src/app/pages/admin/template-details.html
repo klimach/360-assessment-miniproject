@@ -1,0 +1,115 @@
+<div class="page narrow">
+  <a mat-button routerLink="/admin/templates" class="back">
+    <mat-icon>arrow_back</mat-icon>
+    {{ 'nav.templates' | t }}
+  </a>
+
+  @if (template.isLoading() && !template.hasValue()) {
+    <app-loading />
+  } @else if (errorMessage(); as message) {
+    <app-load-error [message]="message" (retry)="template.reload()" />
+  } @else if (template.value(); as t) {
+    <app-page-header
+      [title]="t.name"
+      [subtitle]="'templates.questionCount' | t: { count: questions().length }"
+    />
+
+    <form class="card question-form" [formGroup]="form" #formDir="ngForm" (ngSubmit)="add(formDir)">
+      <h2>{{ 'templates.addQuestion' | t }}</h2>
+      <mat-button-toggle-group
+        formControlName="type"
+        class="type-toggle"
+        hideSingleSelectionIndicator
+      >
+        <mat-button-toggle value="Rating">
+          <mat-icon>star_rate</mat-icon> {{ 'questionType.Rating' | t }}
+        </mat-button-toggle>
+        <mat-button-toggle value="Text">
+          <mat-icon>notes</mat-icon> {{ 'questionType.Text' | t }}
+        </mat-button-toggle>
+      </mat-button-toggle-group>
+
+      <div class="row">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'templates.questionText' | t }}</mat-label>
+          <textarea matInput formControlName="text" rows="2" maxlength="500"></textarea>
+          <mat-hint align="end">{{ form.controls.text.value.length }} / 500</mat-hint>
+          @if (form.controls.text.hasError('required')) {
+            <mat-error>{{ 'form.required' | t }}</mat-error>
+          } @else if (server(form.controls.text); as message) {
+            <mat-error>{{ message }}</mat-error>
+          }
+        </mat-form-field>
+
+        @if (type() === 'Rating') {
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'templates.competency' | t }}</mat-label>
+            <mat-select formControlName="competencyId">
+              @for (c of sortedCompetencies(); track c.id) {
+                <mat-option [value]="c.id">{{ c.name }}</mat-option>
+              }
+            </mat-select>
+            @if (!sortedCompetencies().length) {
+              <mat-hint>
+                <a routerLink="/admin/competencies">{{ 'templates.noCompetencies' | t }}</a>
+              </mat-hint>
+            }
+            @if (form.controls.competencyId.hasError('required')) {
+              <mat-error>{{ 'form.required' | t }}</mat-error>
+            } @else if (server(form.controls.competencyId); as message) {
+              <mat-error>{{ message }}</mat-error>
+            }
+          </mat-form-field>
+        }
+      </div>
+
+      @for (message of errors(); track message) {
+        <div class="banner error" role="alert">
+          <mat-icon>error</mat-icon><span>{{ message }}</span>
+        </div>
+      }
+
+      <button mat-flat-button type="submit" class="submit" [disabled]="saving()">
+        <mat-icon>add</mat-icon>
+        {{ 'templates.addQuestion' | t }}
+      </button>
+    </form>
+
+    <div class="card question-card">
+      <h2 class="questions-title">{{ 'templates.questions' | t }}</h2>
+      <ul class="list">
+        @for (q of questions(); track q.id) {
+          <li>
+            <span class="order">{{ q.order }}</span>
+            <span class="grow">
+              <div>{{ q.text }}</div>
+              <div class="meta">
+                <app-status-badge
+                  [tone]="q.type === 'Rating' ? 'info' : 'neutral'"
+                  [icon]="q.type === 'Rating' ? 'star_rate' : 'notes'"
+                >
+                  {{ 'questionType.' + q.type | t }}
+                </app-status-badge>
+                @if (q.competencyName) {
+                  <app-status-badge icon="workspace_premium">{{
+                    q.competencyName
+                  }}</app-status-badge>
+                }
+              </div>
+            </span>
+            <button
+              mat-icon-button
+              (click)="remove(q)"
+              [matTooltip]="'common.delete' | t"
+              [attr.aria-label]="'common.delete' | t"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </li>
+        } @empty {
+          <app-empty-state icon="quiz" [title]="'templates.noQuestions' | t" />
+        }
+      </ul>
+    </div>
+  }
+</div>
