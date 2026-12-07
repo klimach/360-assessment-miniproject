@@ -78,6 +78,10 @@ mat-card.mat-mdc-card:not(.mat-mdc-card-outlined) {
 
 .mat-mdc-table {
   --mat-table-background-color: transparent;
+
+  tr.mat-mdc-row:last-child td {
+    border-bottom: none;
+  }
 }
 
 .banner {
@@ -113,8 +117,4 @@ mat-card.mat-mdc-card:not(.mat-mdc-card-outlined) {
 
 .mat-icon {
   font-family: 'Material Symbols Outlined' !important;
-}
-
-mat-chip-set .mdc-evolution-chip-set__chips {
-  justify-content: center;
 }

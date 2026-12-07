@@ -44,17 +44,6 @@ import { CycleActions } from './cycle-actions';
   templateUrl: './cycles.html',
   styleUrl: './admin.scss',
   styles: `
-    .create {
-      padding-bottom: 4px;
-    }
-    .create h2 {
-      flex-basis: 100%;
-      margin: 0;
-      font: var(--mat-sys-title-medium);
-    }
-    .list-card {
-      margin-top: 16px;
-    }
     .name-link {
       color: inherit;
       font: var(--mat-sys-title-small);
@@ -67,8 +56,19 @@ import { CycleActions } from './cycle-actions';
       text-align: right;
       white-space: nowrap;
     }
-    .inset {
-      margin: 0 20px 16px;
+    .compact {
+      display: none;
+    }
+    @media (max-width: 599px) {
+      .mat-column-template {
+        display: none;
+      }
+      .wide {
+        display: none;
+      }
+      .compact {
+        display: inline-flex;
+      }
     }
   `,
 })

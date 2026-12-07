@@ -76,10 +76,10 @@
 
   <div class="demo">
     <div class="demo-label">{{ 'login.demo' | t }}</div>
-    <mat-chip-set>
+    <div class="demo-list">
       @for (email of demoUsers; track email) {
-        <mat-chip (click)="useDemo(email)">{{ email }}</mat-chip>
+        <button type="button" class="demo-chip" (click)="useDemo(email)">{{ email }}</button>
       }
-    </mat-chip-set>
+    </div>
   </div>
 </div>

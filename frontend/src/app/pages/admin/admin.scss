@@ -62,26 +62,59 @@ table {
   text-align: right;
 }
 
-.create {
+.form-card {
+  padding: 20px 24px 24px;
+
+  .banner {
+    margin: 16px 0 0;
+  }
+}
+
+.form-card-head {
+  margin-bottom: 16px;
+
+  h2 {
+    margin: 0;
+    font: var(--mat-sys-title-medium);
+  }
+
+  p {
+    margin: 4px 0 0;
+    color: var(--mat-sys-on-surface-variant);
+    font: var(--mat-sys-body-medium);
+  }
+}
+
+.form-row {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 12px;
-  padding: 20px 20px 4px;
 
   mat-form-field {
-    flex: 1;
-    min-width: 220px;
+    flex: 1 1 240px;
   }
 
-  button {
+  > button {
+    flex: none;
     height: 56px;
+    padding: 0 24px;
   }
+
+  @media (max-width: 599px) {
+    > button {
+      width: 100%;
+    }
+  }
+}
+
+.list-card {
+  margin-top: 16px;
 }
 
 .list {
   margin: 0;
-  padding: 0 8px 8px;
+  padding: 8px;
   list-style: none;
 
   li {

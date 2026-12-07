@@ -91,7 +91,8 @@ export class ReportChart {
       text: this.resolve('--mat-sys-on-surface-variant'),
       grid: this.resolve('--mat-sys-outline-variant'),
     };
-    const labels = report.competencies.map((c) => c.name);
+    const narrow = this.host.nativeElement.clientWidth < 440;
+    const labels = report.competencies.map((c) => (radar ? wrapLabel(c.name) : c.name));
     const datasets = [
       {
         label: this.i18n.t('report.others'),
@@ -126,7 +127,7 @@ export class ReportChart {
           data: { labels, datasets },
           options: {
             maintainAspectRatio: false,
-            layout: { padding: 16 },
+            layout: { padding: narrow ? 4 : 16 },
             plugins: { legend },
             scales: {
               r: {
@@ -140,7 +141,7 @@ export class ReportChart {
                 },
                 grid: { color: colors.grid },
                 angleLines: { color: colors.grid },
-                pointLabels: { color: colors.text, font: { ...font, size: 12 } },
+                pointLabels: { color: colors.text, font: { ...font, size: narrow ? 11 : 12 } },
               },
             },
           },
@@ -176,6 +177,17 @@ export class ReportChart {
     probe.remove();
     return color;
   }
+}
+
+function wrapLabel(name: string, max = 14): string | string[] {
+  if (name.length <= max || !name.includes(' ')) return name;
+  const lines: string[] = [];
+  for (const word of name.split(' ')) {
+    const last = lines.at(-1);
+    if (last && (last + ' ' + word).length <= max) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+  }
+  return lines;
 }
 
 function alpha(color: string, value: number): string {

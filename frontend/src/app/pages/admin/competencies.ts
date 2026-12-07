@@ -36,10 +36,14 @@ import { EmptyState, LoadError, Loading } from '../../shared/state';
     <div class="page narrow">
       <app-page-header [title]="'nav.competencies' | t" [subtitle]="'competencies.subtitle' | t" />
 
-      <div class="card">
-        <form class="create" [formGroup]="form" #formDir="ngForm" (ngSubmit)="create(formDir)">
-          <mat-form-field appearance="outline">
-            <mat-label>{{ 'competencies.new' | t }}</mat-label>
+      <div class="card form-card">
+        <div class="form-card-head">
+          <h2>{{ 'competencies.new' | t }}</h2>
+          <p>{{ 'competencies.newHint' | t }}</p>
+        </div>
+        <form class="form-row" [formGroup]="form" #formDir="ngForm" (ngSubmit)="create(formDir)">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'common.name' | t }}</mat-label>
             <input matInput formControlName="name" maxlength="100" />
             @if (form.controls.name.hasError('required')) {
               <mat-error>{{ 'form.required' | t }}</mat-error>
@@ -53,11 +57,13 @@ import { EmptyState, LoadError, Loading } from '../../shared/state';
           </button>
         </form>
         @for (message of errors(); track message) {
-          <div class="banner error inset" role="alert">
+          <div class="banner error" role="alert">
             <mat-icon>error</mat-icon><span>{{ message }}</span>
           </div>
         }
+      </div>
 
+      <div class="card list-card">
         @if (competencies.isLoading() && !competencies.hasValue()) {
           <app-loading />
         } @else if (errorMessage(); as message) {
@@ -81,9 +87,6 @@ import { EmptyState, LoadError, Loading } from '../../shared/state';
   styles: `
     .narrow {
       max-width: 760px;
-    }
-    .inset {
-      margin: 0 20px 16px;
     }
   `,
 })
