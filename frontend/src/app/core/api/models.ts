@@ -30,3 +30,43 @@ export interface AnswerRequest {
   rating?: number;
   text?: string;
 }
+
+export type GroupStatus = 'Shown' | 'InsufficientResponses' | 'NotApplicable';
+export type ReportGroup = 'self' | 'manager' | 'peer' | 'subordinate';
+
+export interface GroupScore {
+  status: GroupStatus;
+  average: number | null;
+}
+
+export interface CompetencyScore {
+  name: string;
+  self: GroupScore;
+  manager: GroupScore;
+  peer: GroupScore;
+  subordinate: GroupScore;
+  overall: number | null;
+}
+
+export interface TextAnswerGroup {
+  question: string;
+  answers: string[];
+}
+
+export interface SelfTextAnswer {
+  question: string;
+  answer: string;
+}
+
+export interface Report {
+  cycleName: string;
+  revieweeName: string;
+  competencies: CompetencyScore[];
+  textAnswers: TextAnswerGroup[];
+  selfTextAnswers: SelfTextAnswer[];
+}
+
+export interface MyReportItem {
+  cycleId: number;
+  cycleName: string;
+}

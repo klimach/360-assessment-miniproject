@@ -16,4 +16,5 @@ export const NAV_ITEMS: NavItem[] = [
     label: 'nav.assignments',
     description: 'nav.assignmentsDesc',
   },
+  { path: '/reports', icon: 'insights', label: 'nav.reports', description: 'nav.reportsDesc' },
 ];

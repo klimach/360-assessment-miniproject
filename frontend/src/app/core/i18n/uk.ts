@@ -66,6 +66,37 @@ export const uk: Record<TranslationKey, string> = {
   'questionnaire.confirmText': 'Після надсилання змінити відповіді не можна.',
   'questionnaire.sent': 'Анкету надіслано. Дякуємо!',
 
+  'nav.reports': 'My Reports',
+  'nav.reportsDesc': 'Ваші результати 360° за закриті Cycle',
+
+  'reports.subtitle': 'Результати закритих Cycle, де вас оцінювали',
+  'reports.open': 'Відкрити Report',
+  'reports.emptyTitle': 'Report поки немає',
+  'reports.emptyText': 'Report з’явиться тут, коли Admin закриє Cycle, у якому вас оцінювали.',
+
+  'report.chartTitle': 'Профіль',
+  'report.chartHint': 'Самооцінка порівняно з тим, як вас бачать інші (Overall).',
+  'report.tableTitle': 'Оцінки за компетенціями',
+  'report.competency': 'Компетенція',
+  'report.self': 'Self',
+  'report.others': 'Інші (Overall)',
+  'report.group.self': 'Self',
+  'report.group.manager': 'Manager',
+  'report.group.peer': 'Peer',
+  'report.group.subordinate': 'Subordinate',
+  'report.overall': 'Overall',
+  'report.overallHint':
+    'Overall — середнє всіх оцінок Manager, Peer і Subordinate. Self не враховується.',
+  'report.insufficient': 'Недостатньо відповідей',
+  'report.insufficientHint':
+    'У цій групі відповіли менше 2 людей, тому результати приховані для анонімності.',
+  'report.noScores': 'Оцінок поки немає',
+  'report.feedback': 'Текстові відповіді',
+  'report.noFeedback': 'Текстових відповідей немає.',
+  'report.noAnswers': 'Відповідей немає.',
+  'report.yourAnswers': 'Ваші відповіді',
+  'report.selfAnswers': 'Відповіді Self',
+
   'user.logout': 'Вийти',
 
   'login.title': 'Вхід',

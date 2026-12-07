@@ -65,6 +65,38 @@ export const en = {
   'questionnaire.confirmText': 'After submitting you will not be able to change your answers.',
   'questionnaire.sent': 'Questionnaire submitted. Thank you!',
 
+  'nav.reports': 'My Reports',
+  'nav.reportsDesc': 'Your 360° results for closed Cycles',
+
+  'reports.subtitle': 'Results of closed Cycles where you were assessed',
+  'reports.open': 'Open Report',
+  'reports.emptyTitle': 'No Reports yet',
+  'reports.emptyText':
+    'A Report appears here after Admin closes a Cycle in which you were assessed.',
+
+  'report.chartTitle': 'Profile',
+  'report.chartHint': 'Self-assessment compared with how others see you (Overall).',
+  'report.tableTitle': 'Scores by competency',
+  'report.competency': 'Competency',
+  'report.self': 'Self',
+  'report.others': 'Others (Overall)',
+  'report.group.self': 'Self',
+  'report.group.manager': 'Manager',
+  'report.group.peer': 'Peer',
+  'report.group.subordinate': 'Subordinate',
+  'report.overall': 'Overall',
+  'report.overallHint':
+    'Overall is the average of all Manager, Peer and Subordinate ratings. Self is not included.',
+  'report.insufficient': 'Not enough responses',
+  'report.insufficientHint':
+    'Fewer than 2 people in this group responded, so their results are hidden to keep them anonymous.',
+  'report.noScores': 'No scores yet',
+  'report.feedback': 'Written feedback',
+  'report.noFeedback': 'No written feedback.',
+  'report.noAnswers': 'No answers.',
+  'report.yourAnswers': 'Your answers',
+  'report.selfAnswers': 'Self answers',
+
   'user.logout': 'Sign out',
 
   'login.title': 'Sign in',

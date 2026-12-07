@@ -33,6 +33,16 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/assignments/questionnaire').then((m) => m.Questionnaire),
       },
+      {
+        path: 'reports',
+        title: 'nav.reports',
+        loadComponent: () => import('./pages/reports/my-reports').then((m) => m.MyReports),
+      },
+      {
+        path: 'reports/:cycleId',
+        title: 'nav.reports',
+        loadComponent: () => import('./pages/reports/my-report').then((m) => m.MyReport),
+      },
     ],
   },
   { path: '**', redirectTo: '' },
