@@ -18,7 +18,7 @@ backend/
   tests/Assessment.UnitTests
   tests/Assessment.IntegrationTests
 frontend/                      Angular SPA; nginx віддає статику і проксіює /api на Backend
-deploy/                        compose-файли для EC2, provision.sh / teardown.sh для AWS
+deploy/                        compose-файли для EC2 і ssm-run.sh для Deploy workflow
 ```
 
 ## Локальний запуск
@@ -92,7 +92,5 @@ dotnet test Assessment.slnx
 ```
 
 SSH на інстансах закритий; доступ для обслуговування — `aws ssm start-session --target <instance-id>`.
-
-Інфраструктура: `deploy/provision.sh` створює або доводить до потрібного стану SG, EC2 `smp360-frontend`, IAM-права для SSM і переносить Elastic IP; `deploy/teardown.sh` видаляє все.
 
 GitHub Secrets: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`. На `smp360-backend` — `/opt/assessment/.env` за зразком `deploy/backend/.env.example`; на `smp360-frontend` `.env` записує Deploy workflow.
