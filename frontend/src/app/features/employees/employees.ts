@@ -109,7 +109,7 @@ import { EmployeeDialog, EmployeeDialogData } from './employee-dialog';
       }
     </div>
   `,
-  styleUrl: './admin.scss',
+  styleUrl: '../../shared/styles/admin.scss',
 })
 export class Employees {
   private readonly dialog = inject(MatDialog);

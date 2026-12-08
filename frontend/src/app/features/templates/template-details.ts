@@ -52,7 +52,7 @@ import { StatusBadge } from '../../shared/status-badge';
     LoadError,
   ],
   templateUrl: './template-details.html',
-  styleUrl: './admin.scss',
+  styleUrl: '../../shared/styles/admin.scss',
   styles: `
     .narrow {
       max-width: 860px;

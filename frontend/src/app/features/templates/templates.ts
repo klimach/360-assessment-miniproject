@@ -1,16 +1,12 @@
 import { HttpClient, httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
-import {
-  FormGroupDirective,
-  NonNullableFormBuilder,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { Competency } from '../../core/api/models';
+import { Router, RouterLink } from '@angular/router';
+import { TemplateDetails, TemplateListItem } from '../../core/api/models';
 import { TranslatePipe } from '../../core/i18n/i18n';
 import { formErrorMessages, serverError } from '../../core/http/form-errors';
 import { Notifier } from '../../core/http/notifier';
@@ -19,13 +15,14 @@ import { PageHeader } from '../../shared/page-header';
 import { EmptyState, LoadError, Loading } from '../../shared/state';
 
 @Component({
-  selector: 'app-competencies',
+  selector: 'app-templates',
   imports: [
     ReactiveFormsModule,
     MatButtonModule,
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    RouterLink,
     TranslatePipe,
     PageHeader,
     EmptyState,
@@ -34,17 +31,17 @@ import { EmptyState, LoadError, Loading } from '../../shared/state';
   ],
   template: `
     <div class="page narrow">
-      <app-page-header [title]="'nav.competencies' | t" [subtitle]="'competencies.subtitle' | t" />
+      <app-page-header [title]="'nav.templates' | t" [subtitle]="'templates.subtitle' | t" />
 
       <div class="card form-card">
         <div class="form-card-head">
-          <h2>{{ 'competencies.new' | t }}</h2>
-          <p>{{ 'competencies.newHint' | t }}</p>
+          <h2>{{ 'templates.new' | t }}</h2>
+          <p>{{ 'templates.newHint' | t }}</p>
         </div>
-        <form class="form-row" [formGroup]="form" #formDir="ngForm" (ngSubmit)="create(formDir)">
+        <form class="form-row" [formGroup]="form" (ngSubmit)="create()">
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-label>{{ 'common.name' | t }}</mat-label>
-            <input matInput formControlName="name" maxlength="100" />
+            <input matInput formControlName="name" maxlength="200" />
             @if (form.controls.name.hasError('required')) {
               <mat-error>{{ 'form.required' | t }}</mat-error>
             } @else if (server(form.controls.name); as message) {
@@ -64,44 +61,63 @@ import { EmptyState, LoadError, Loading } from '../../shared/state';
       </div>
 
       <div class="card list-card">
-        @if (competencies.isLoading() && !competencies.hasValue()) {
+        @if (templates.isLoading() && !templates.hasValue()) {
           <app-loading />
         } @else if (errorMessage(); as message) {
-          <app-load-error [message]="message" (retry)="competencies.reload()" />
+          <app-load-error [message]="message" (retry)="templates.reload()" />
         } @else {
           <ul class="list">
-            @for (c of sorted(); track c.id) {
+            @for (t of sorted(); track t.id) {
               <li>
-                <span class="list-icon"><mat-icon>workspace_premium</mat-icon></span>
-                <span class="grow">{{ c.name }}</span>
+                <a class="row-link grow-link" [routerLink]="[t.id]">
+                  <span class="list-icon"><mat-icon>quiz</mat-icon></span>
+                  <span class="grow">
+                    <div>{{ t.name }}</div>
+                    <div class="muted">
+                      {{ 'templates.questionCount' | t: { count: t.questionCount } }}
+                    </div>
+                  </span>
+                  <mat-icon class="muted">chevron_right</mat-icon>
+                </a>
               </li>
             } @empty {
-              <app-empty-state icon="workspace_premium" [title]="'competencies.empty' | t" />
+              <app-empty-state icon="quiz" [title]="'templates.empty' | t" />
             }
           </ul>
         }
       </div>
     </div>
   `,
-  styleUrl: './admin.scss',
+  styleUrl: '../../shared/styles/admin.scss',
   styles: `
     .narrow {
       max-width: 760px;
     }
+    .list li {
+      padding: 4px 0;
+    }
+    .grow-link {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 12px;
+    }
   `,
 })
-export class Competencies {
+export class Templates {
   private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
   private readonly notifier = inject(Notifier);
 
-  protected readonly competencies = httpResource<Competency[]>(() => '/api/competencies', {
+  protected readonly templates = httpResource<TemplateListItem[]>(() => '/api/templates', {
     defaultValue: [],
   });
   protected readonly sorted = computed(() =>
-    [...this.competencies.value()].sort((a, b) => a.name.localeCompare(b.name)),
+    [...this.templates.value()].sort((a, b) => a.name.localeCompare(b.name)),
   );
   protected readonly errorMessage = computed(() => {
-    const error = this.competencies.error();
+    const error = this.templates.error();
     return error ? this.notifier.describe(toApiError(error)) : null;
   });
   protected readonly saving = signal(false);
@@ -109,10 +125,10 @@ export class Competencies {
   protected readonly server = serverError;
 
   protected readonly form = inject(NonNullableFormBuilder).group({
-    name: ['', [Validators.required, Validators.maxLength(100)]],
+    name: ['', [Validators.required, Validators.maxLength(200)]],
   });
 
-  protected create(formDir: FormGroupDirective): void {
+  protected create(): void {
     const name = this.form.controls.name.value.trim();
     if (!name) {
       this.form.controls.name.setValue('');
@@ -121,12 +137,10 @@ export class Competencies {
     }
     this.saving.set(true);
     this.errors.set([]);
-    this.http.post<Competency>('/api/competencies', { name }).subscribe({
-      next: () => {
-        this.saving.set(false);
-        formDir.resetForm();
-        this.notifier.info('competencies.created');
-        this.competencies.reload();
+    this.http.post<TemplateDetails>('/api/templates', { name }).subscribe({
+      next: (template) => {
+        this.notifier.info('templates.created');
+        this.router.navigate(['/admin/templates', template.id]);
       },
       error: (error: unknown) => {
         this.saving.set(false);

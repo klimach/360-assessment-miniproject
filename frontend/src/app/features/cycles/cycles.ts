@@ -42,7 +42,7 @@ import { CycleActions } from './cycle-actions';
     LoadError,
   ],
   templateUrl: './cycles.html',
-  styleUrl: './admin.scss',
+  styleUrl: '../../shared/styles/admin.scss',
   styles: `
     .name-link {
       color: inherit;
