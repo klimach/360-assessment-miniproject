@@ -4,7 +4,7 @@ server {
     root /usr/share/nginx/html;
 
     resolver 127.0.0.11 valid=10s ipv6=off;
-    set $backend http://backend:8080;
+    set $backend ${BACKEND_URL};
 
     gzip on;
     gzip_types text/css application/javascript application/json image/svg+xml;

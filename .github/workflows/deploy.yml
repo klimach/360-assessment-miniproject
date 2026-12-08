@@ -13,14 +13,15 @@ env:
   AWS_REGION: eu-central-1
   BACKEND_REPOSITORY: assessment-backend
   FRONTEND_REPOSITORY: assessment-frontend
-  EC2_USER: ec2-user
+  BACKEND_INSTANCE: smp360-backend
+  FRONTEND_INSTANCE: smp360-frontend
   APP_DIR: /opt/assessment
 
 jobs:
   deploy:
     name: Build, push & deploy
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
       - name: Checkout
@@ -50,41 +51,62 @@ jobs:
           echo "backend=$BACKEND_IMAGE" >> "$GITHUB_OUTPUT"
           echo "frontend=$FRONTEND_IMAGE" >> "$GITHUB_OUTPUT"
 
-      - name: Setup SSH
-        env:
-          SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
-          EC2_HOST: ${{ secrets.EC2_HOST }}
+      - name: Resolve instances
+        id: hosts
         run: |
-          install -m 700 -d ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/ec2
-          chmod 600 ~/.ssh/ec2
-          ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
+          lookup() {
+            aws ec2 describe-instances \
+              --filters "Name=tag:Name,Values=$1" "Name=instance-state-name,Values=running" \
+              --query "Reservations[0].Instances[0].$2" --output text
+          }
+          echo "backend_id=$(lookup "$BACKEND_INSTANCE" InstanceId)" >> "$GITHUB_OUTPUT"
+          echo "backend_ip=$(lookup "$BACKEND_INSTANCE" PrivateIpAddress)" >> "$GITHUB_OUTPUT"
+          echo "frontend_id=$(lookup "$FRONTEND_INSTANCE" InstanceId)" >> "$GITHUB_OUTPUT"
+          echo "frontend_host=$(lookup "$FRONTEND_INSTANCE" PublicIpAddress)" >> "$GITHUB_OUTPUT"
 
-      - name: Deploy to EC2
+      - name: Deploy Backend
         env:
-          EC2_HOST: ${{ secrets.EC2_HOST }}
-          BACKEND_IMAGE: ${{ steps.image.outputs.backend }}
-          FRONTEND_IMAGE: ${{ steps.image.outputs.frontend }}
+          INSTANCE_ID: ${{ steps.hosts.outputs.backend_id }}
+          IMAGE: ${{ steps.image.outputs.backend }}
           REGISTRY: ${{ steps.ecr.outputs.registry }}
         run: |
-          scp -i ~/.ssh/ec2 deploy/docker-compose.yml "$EC2_USER@$EC2_HOST:$APP_DIR/docker-compose.yml"
-          ssh -i ~/.ssh/ec2 "$EC2_USER@$EC2_HOST" bash -s <<EOF
+          cat > script.sh <<EOF
           set -euo pipefail
           cd "$APP_DIR"
+          echo "$(base64 -w0 deploy/backend/docker-compose.yml)" | base64 -d > docker-compose.yml
           aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$REGISTRY"
-          export BACKEND_IMAGE="$BACKEND_IMAGE"
-          export FRONTEND_IMAGE="$FRONTEND_IMAGE"
+          export BACKEND_IMAGE="$IMAGE"
           docker compose pull
-          docker compose up -d
+          docker compose up -d --remove-orphans
           docker image prune -af
           EOF
+          deploy/ssm-run.sh "$INSTANCE_ID" script.sh "backend ${GITHUB_SHA::7}"
+
+      - name: Deploy Frontend
+        env:
+          INSTANCE_ID: ${{ steps.hosts.outputs.frontend_id }}
+          IMAGE: ${{ steps.image.outputs.frontend }}
+          BACKEND_URL: http://${{ steps.hosts.outputs.backend_ip }}:8080
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          cat > script.sh <<EOF
+          set -euo pipefail
+          mkdir -p "$APP_DIR" && cd "$APP_DIR"
+          echo "$(base64 -w0 deploy/frontend/docker-compose.yml)" | base64 -d > docker-compose.yml
+          printf 'BACKEND_URL=%s\nFRONTEND_IMAGE=%s\n' "$BACKEND_URL" "$IMAGE" > .env
+          aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$REGISTRY"
+          docker compose pull
+          docker compose up -d --remove-orphans
+          docker image prune -af
+          EOF
+          deploy/ssm-run.sh "$INSTANCE_ID" script.sh "frontend ${GITHUB_SHA::7}"
 
       - name: Health check
         env:
-          EC2_HOST: ${{ secrets.EC2_HOST }}
+          HOST: ${{ steps.hosts.outputs.frontend_host }}
         run: |
           for i in $(seq 1 12); do
-            if curl -fsS "http://$EC2_HOST/health" && curl -fsS -o /dev/null "http://$EC2_HOST/"; then exit 0; fi
+            if curl -fsS "http://$HOST/health" && curl -fsS -o /dev/null "http://$HOST/"; then exit 0; fi
             sleep 5
           done
           echo "Health check failed"

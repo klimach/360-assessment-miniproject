@@ -1,0 +1,13 @@
+services:
+  frontend:
+    image: ${FRONTEND_IMAGE:?FRONTEND_IMAGE is required}
+    restart: unless-stopped
+    environment:
+      BACKEND_URL: ${BACKEND_URL:?BACKEND_URL is required}
+    ports:
+      - "80:80"
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"

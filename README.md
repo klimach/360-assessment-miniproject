@@ -18,7 +18,7 @@ backend/
   tests/Assessment.UnitTests
   tests/Assessment.IntegrationTests
 frontend/                      Angular SPA; nginx віддає статику і проксіює /api на Backend
-deploy/                        docker-compose і .env для EC2
+deploy/                        compose-файли для EC2 і ssm-run.sh для Deploy workflow
 ```
 
 ## Локальний запуск
@@ -72,7 +72,7 @@ dotnet test Assessment.slnx
 
 - **CI** — build і тести Backend і Frontend на кожен PR у `dev`, `main`, `feature/**`.
 - **PR Validation** — формат назви `Type #N: опис`, `Closes #N`, лейбли.
-- **Deploy** — кожен push у `dev`: Docker images Backend і Frontend → ECR → EC2, далі перевірка `/health` і головної сторінки.
+- **Deploy** — кожен push у `dev`: Docker images Backend і Frontend → ECR → EC2 через SSM Run Command (без SSH), далі перевірка `/health` і головної сторінки.
 
 ## AWS (`eu-central-1`)
 
@@ -80,8 +80,17 @@ dotnet test Assessment.slnx
 |---|---|---|
 | ECR | `assessment-backend` | Docker images Backend |
 | ECR | `assessment-frontend` | Docker images Frontend (nginx) |
-| EC2 | `smp360-backend` | `t3.micro`, Docker Compose (nginx на порту 80 → Backend), Elastic IP |
+| EC2 | `smp360-frontend` | `t3.micro`, nginx: статика і проксі `/api`, `/swagger`, `/health` на Backend; Elastic IP, відкритий лише порт 80 |
+| EC2 | `smp360-backend` | `t3.micro`, Backend API; вхідний 8080 лише з SG Frontend, публічних вхідних портів немає |
 | RDS | `smp360-db` | PostgreSQL 16, без публічного доступу |
 | IAM user | `smp360-gh-deployer` | Ключі для GitHub Actions |
 
-GitHub Secrets: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `EC2_HOST`, `EC2_SSH_KEY`. На EC2 — `/opt/assessment/.env` за зразком `deploy/.env.example`.
+```
+браузер → Elastic IP (smp360-frontend, nginx :80)
+            ├─ /                      → статика Angular
+            └─ /api, /swagger, /health → smp360-backend :8080 (приватна IP) → RDS
+```
+
+SSH на інстансах закритий; доступ для обслуговування — `aws ssm start-session --target <instance-id>`.
+
+GitHub Secrets: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`. На `smp360-backend` — `/opt/assessment/.env` за зразком `deploy/backend/.env.example`; на `smp360-frontend` `.env` записує Deploy workflow.
