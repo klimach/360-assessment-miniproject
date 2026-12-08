@@ -1,4 +1,4 @@
-using Assessment.Api.Data;
+using Assessment.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Testcontainers.PostgreSql;

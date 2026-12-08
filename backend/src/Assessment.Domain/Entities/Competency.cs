@@ -1,4 +1,4 @@
-﻿namespace Assessment.Domain.Entities
+namespace Assessment.Domain.Entities
 {
     public class Competency
     {

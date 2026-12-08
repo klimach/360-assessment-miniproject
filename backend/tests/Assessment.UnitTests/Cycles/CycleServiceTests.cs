@@ -1,6 +1,8 @@
-﻿using Assessment.Api.Common.Errors;
-using Assessment.Api.Data;
-using Assessment.Api.Features.Cycles;
+using Assessment.Infrastructure.Repositories;
+using Assessment.Application.Common.Exceptions;
+using Assessment.Infrastructure.Persistence;
+using Assessment.Application.Cycles;
+using Assessment.Application.Cycles.Contracts;
 using Assessment.Domain.Entities;
 using Assessment.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -19,7 +21,7 @@ namespace Assessment.UnitTests.Cycles
                 .Options;
 
             db = new AppDbContext(options);
-            svc = new CycleService(db, new AssignmentMatrixGenerator());
+            svc = CreateService(new AssignmentMatrixGenerator());
 
             db.Competencies.Add(new Competency { Id = 1, Name = "Комунікація" });
             db.Templates.Add(new Template { Id = 1, Name = "Базова анкета" });
@@ -37,6 +39,10 @@ namespace Assessment.UnitTests.Cycles
                 new Employee { Id = 2, FullName = "Олена", Email = "olena@test.com", PasswordHash = "hash" });
             db.SaveChanges();
         }
+
+        private CycleService CreateService(IAssignmentMatrixGenerator generator) =>
+            new(new CycleRepository(db), new TemplateRepository(db), new EmployeeRepository(db),
+                new AssignmentRepository(db), new UnitOfWork(db), generator);
 
         private async Task<int> CreateCycleAsync(string name = "Осінь 2026") =>
             (await svc.CreateAsync(new CreateCycleRequest(name, 1))).Id;
@@ -254,7 +260,7 @@ namespace Assessment.UnitTests.Cycles
         [Fact]
         public async Task Start_WhenGenerationFails_KeepsDraftAndCreatesNoAssignments()
         {
-            var failingSvc = new CycleService(db, new FailingGenerator());
+            var failingSvc = CreateService(new FailingGenerator());
             var id = await CreateCycleAsync();
 
             await Assert.ThrowsAsync<InvalidOperationException>(() => failingSvc.StartAsync(id));

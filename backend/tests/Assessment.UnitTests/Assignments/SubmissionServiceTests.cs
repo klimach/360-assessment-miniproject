@@ -1,6 +1,8 @@
-﻿using Assessment.Api.Common.Errors;
-using Assessment.Api.Data;
-using Assessment.Api.Features.Assignments;
+using Assessment.Infrastructure.Repositories;
+using Assessment.Application.Common.Exceptions;
+using Assessment.Infrastructure.Persistence;
+using Assessment.Application.Assignments;
+using Assessment.Application.Assignments.Contracts;
 using Assessment.Domain.Entities;
 using Assessment.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -19,7 +21,9 @@ namespace Assessment.UnitTests.Assignments
                 .Options;
 
             db = new AppDbContext(options);
-            svc = new SubmissionService(db, TimeProvider.System);
+            svc = new SubmissionService(
+                new AssignmentRepository(db), new CycleRepository(db), new TemplateRepository(db),
+                new UnitOfWork(db), TimeProvider.System);
 
             db.Employees.AddRange(
                 new Employee { Id = 1, FullName = "Світлана", Email = "svitlana@test.com", PasswordHash = "hash", IsAdmin = true },

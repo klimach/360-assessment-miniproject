@@ -1,4 +1,4 @@
-﻿using Assessment.Domain.Enums;
+using Assessment.Domain.Enums;
 
 namespace Assessment.Domain.Entities
 {

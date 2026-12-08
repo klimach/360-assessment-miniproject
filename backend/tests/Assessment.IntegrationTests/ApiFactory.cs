@@ -1,6 +1,9 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using Assessment.Api.Features.Auth;
+using Assessment.Application.Auth;
+using Assessment.Application.Auth.Contracts;
+using Assessment.Api.Auth;
+using Assessment.Infrastructure.Auth;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;

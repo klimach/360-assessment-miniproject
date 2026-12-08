@@ -1,6 +1,7 @@
-﻿using Assessment.Api.Data;
-using Assessment.Api.Data.Seed;
-using Assessment.Api.Features.Cycles;
+using Assessment.Infrastructure.Persistence;
+using Assessment.Infrastructure.Persistence.Seed;
+using Assessment.Application.Cycles;
+using Assessment.Application.Cycles.Contracts;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

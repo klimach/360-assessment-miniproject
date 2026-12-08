@@ -1,6 +1,8 @@
-﻿using Assessment.Api.Common.Errors;
-using Assessment.Api.Data;
-using Assessment.Api.Features.Templates;
+using Assessment.Infrastructure.Repositories;
+using Assessment.Application.Common.Exceptions;
+using Assessment.Infrastructure.Persistence;
+using Assessment.Application.Templates;
+using Assessment.Application.Templates.Contracts;
 using Assessment.Domain.Entities;
 using Assessment.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -19,7 +21,8 @@ namespace Assessment.UnitTests.Templates
                 .Options;
 
             db = new AppDbContext(options);
-            svc = new TemplateService(db);
+            svc = new TemplateService(
+                new TemplateRepository(db), new CompetencyRepository(db), new CycleRepository(db), new UnitOfWork(db));
 
             db.Templates.Add(new Template { Id = 1, Name = "Базова анкета" });
             db.Competencies.Add(new Competency { Id = 1, Name = "Комунікація" });

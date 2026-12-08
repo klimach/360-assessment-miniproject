@@ -1,4 +1,5 @@
-using Assessment.Api.Features.Reports;
+using Assessment.Application.Reports;
+using Assessment.Application.Reports.Contracts;
 using Assessment.Domain.Entities;
 using Assessment.Domain.Enums;
 

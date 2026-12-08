@@ -1,9 +1,12 @@
 using System.ComponentModel.DataAnnotations;
-using Assessment.Api.Common.Errors;
-using Assessment.Api.Features.Auth;
+using Assessment.Application.Common.Exceptions;
+using Assessment.Application.Auth;
+using Assessment.Application.Auth.Contracts;
+using Assessment.Api.Auth;
+using Assessment.Infrastructure.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using ValidationException = Assessment.Api.Common.Errors.ValidationException;
+using ValidationException = Assessment.Application.Common.Exceptions.ValidationException;
 
 namespace Assessment.IntegrationTests.TestEndpoints
 {

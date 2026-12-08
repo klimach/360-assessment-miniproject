@@ -16,7 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Assessment.Api\Assessment.Api.csproj" />
+    <ProjectReference Include="..\..\src\Assessment.Infrastructure\Assessment.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Assessment.Domain\Assessment.Domain.csproj" />
   </ItemGroup>
 

@@ -1,4 +1,6 @@
-using Assessment.Api.Features.Auth;
+using Assessment.Application.Auth;
+using Assessment.Application.Auth.Contracts;
+using Assessment.Infrastructure.Auth;
 using Assessment.Domain.Entities;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;

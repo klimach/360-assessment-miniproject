@@ -1,4 +1,4 @@
-﻿namespace Assessment.Domain.Enums
+namespace Assessment.Domain.Enums
 {
     public enum Relation
     {

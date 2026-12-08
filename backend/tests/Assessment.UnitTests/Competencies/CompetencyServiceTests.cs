@@ -1,6 +1,8 @@
-﻿using Assessment.Api.Common.Errors;
-using Assessment.Api.Data;
-using Assessment.Api.Features.Competencies;
+using Assessment.Infrastructure.Repositories;
+using Assessment.Application.Common.Exceptions;
+using Assessment.Infrastructure.Persistence;
+using Assessment.Application.Competencies;
+using Assessment.Application.Competencies.Contracts;
 using Assessment.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,7 +20,7 @@ namespace Assessment.UnitTests.Competencies
                 .Options;
 
             db = new AppDbContext(options);
-            svc = new CompetencyService(db);
+            svc = new CompetencyService(new CompetencyRepository(db), new UnitOfWork(db));
         }
 
         [Fact]
