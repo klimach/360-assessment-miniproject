@@ -1,8 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Assessment.Api.Data;
-using Assessment.Api.Data.Seed;
+using Assessment.Infrastructure.Persistence;
+using Assessment.Infrastructure.Persistence.Seed;
 using Assessment.Domain.Entities;
 using Assessment.Domain.Enums;
 using Microsoft.AspNetCore.Mvc;

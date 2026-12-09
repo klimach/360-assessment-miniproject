@@ -1,7 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
-using Assessment.Api.Data;
-using Assessment.Api.Features.Auth;
+using Assessment.Infrastructure.Persistence;
+using Assessment.Application.Auth;
+using Assessment.Application.Auth.Contracts;
+using Assessment.Api.Auth;
+using Assessment.Api.Controllers;
+using Assessment.Infrastructure.Auth;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

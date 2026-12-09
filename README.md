@@ -13,12 +13,14 @@ ASP.NET Core 10 · EF Core · PostgreSQL 16 · JWT · xUnit + Testcontainers · 
 
 ```
 backend/
-  src/Assessment.Domain        сутності та enum
-  src/Assessment.Api           контролери, сервіси, EF Core, міграції
+  src/Assessment.Domain          сутності та enum
+  src/Assessment.Application     сервіси, DTO, інтерфейси репозиторіїв, по папці на фічу
+  src/Assessment.Infrastructure  EF Core, міграції, репозиторії, seed, JWT
+  src/Assessment.Api             контролери, auth, обробка помилок, Swagger
   tests/Assessment.UnitTests
   tests/Assessment.IntegrationTests
-frontend/                      Angular SPA; nginx віддає статику і проксіює /api на Backend
-deploy/                        compose-файли для EC2 і ssm-run.sh для Deploy workflow
+frontend/                        Angular SPA (src/app/features/*); nginx віддає статику і проксіює /api на Backend
+deploy/                          compose-файли для EC2 і ssm-run.sh для Deploy workflow
 ```
 
 ## Локальний запуск

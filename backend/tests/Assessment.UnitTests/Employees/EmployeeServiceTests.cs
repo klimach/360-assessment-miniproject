@@ -1,6 +1,8 @@
-using Assessment.Api.Common.Errors;
-using Assessment.Api.Data;
-using Assessment.Api.Features.Employees;
+using Assessment.Infrastructure.Repositories;
+using Assessment.Application.Common.Exceptions;
+using Assessment.Infrastructure.Persistence;
+using Assessment.Application.Employees;
+using Assessment.Application.Employees.Contracts;
 using Assessment.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -20,7 +22,8 @@ namespace Assessment.UnitTests.Employees
 
             db = new AppDbContext(options);
             svc = new EmployeeService(
-                db, new PasswordHasher<Employee>(), new EmployeeManagerValidator(db));
+                new EmployeeRepository(db), new UnitOfWork(db), new PasswordHasher<Employee>(),
+                new EmployeeManagerValidator(new EmployeeRepository(db)));
         }
 
         [Fact]

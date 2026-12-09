@@ -1,6 +1,8 @@
-using Assessment.Api.Common.Errors;
-using Assessment.Api.Data;
-using Assessment.Api.Features.Reports;
+using Assessment.Infrastructure.Repositories;
+using Assessment.Application.Common.Exceptions;
+using Assessment.Infrastructure.Persistence;
+using Assessment.Application.Reports;
+using Assessment.Application.Reports.Contracts;
 using Assessment.Domain.Entities;
 using Assessment.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -28,7 +30,9 @@ namespace Assessment.UnitTests.Reports
                 .Options;
 
             db = new AppDbContext(options);
-            svc = new ReportService(db, new ReportCalculator());
+            svc = new ReportService(
+                new CycleRepository(db), new AssignmentRepository(db), new EmployeeRepository(db),
+                new TemplateRepository(db), new CompetencyRepository(db), new ReportCalculator());
 
             db.Employees.AddRange(
                 new Employee { Id = Svitlana, FullName = "Світлана", Email = "svitlana@test.com", PasswordHash = "hash", IsAdmin = true },
